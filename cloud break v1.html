@@ -1,0 +1,2221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cloud-Break V5 — Flood Response & Vision Command Centre</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      overflow-x: hidden;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    /* Subtle Scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.55); }
+
+    /* Animated Route Flow */
+    .route-dash {
+      stroke-dasharray: 8 7;
+      animation: dashFlow 1.1s linear infinite;
+    }
+    @keyframes dashFlow {
+      to { stroke-dashoffset: -15; }
+    }
+
+    /* Gentle Drifting Clouds */
+    .cloud-drift {
+      animation: drift 22s ease-in-out infinite alternate;
+    }
+    @keyframes drift {
+      0% { transform: translate(0px, 0px); }
+      100% { transform: translate(22px, -10px); }
+    }
+
+    /* Gentle SOS Pulse */
+    @keyframes sosPulse {
+      0% { transform: scale(1); opacity: 0.75; }
+      75% { transform: scale(2.1); opacity: 0; }
+      100% { transform: scale(2.1); opacity: 0; }
+    }
+    .sos-pulse-ring {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: sosPulse 2s ease-out infinite;
+    }
+
+    /* Toast Entrance */
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(-8px) translateX(16px); }
+      to { opacity: 1; transform: translateY(0) translateX(0); }
+    }
+    .toast-enter { animation: toastIn 0.25s ease-out forwards; }
+
+    /* Map Editorial Colors (Light & Dark) */
+    .map-land { fill: #f3f1eb; transition: fill 0.25s; }
+    .dark .map-land { fill: #131c2e; }
+    .map-ocean { fill: #dbeafe; transition: fill 0.25s; }
+    .dark .map-ocean { fill: #0c223d; }
+    .map-block { fill: #e7e5df; stroke: #d6d3cb; transition: fill 0.25s, stroke 0.25s; }
+    .dark .map-block { fill: #1c273d; stroke: #29354d; }
+    .map-contour { stroke: #cbd5e1; opacity: 0.55; }
+    .dark .map-contour { stroke: #334155; opacity: 0.35; }
+    .map-label { fill: #334155; }
+    .dark .map-label { fill: #cbd5e1; }
+    .map-river { stroke: #60a5fa; opacity: 0.72; }
+    .dark .map-river { stroke: #0284c7; opacity: 0.65; }
+
+    input[type="range"] { accent-color: #0284c7; }
+    .dark input[type="range"] { accent-color: #38bdf8; }
+
+    /* Print Styling for Situation Brief */
+    @media print {
+      body * { visibility: hidden; }
+      #printableBrief, #printableBrief * { visibility: visible; }
+      #printableBrief {
+        position: absolute; left: 0; top: 0; width: 100%;
+        background: white !important; color: black !important;
+        padding: 24px !important; border: none !important;
+      }
+    }
+
+
+    /* Cloud-Break V5: refined glass command-centre styling */
+    :root { color-scheme: light; }
+    .dark { color-scheme: dark; }
+    .glass-surface {
+      background: rgba(255,255,255,.76);
+      border: 1px solid rgba(255,255,255,.62);
+      box-shadow: 0 12px 34px rgba(15,23,42,.07), inset 0 1px 0 rgba(255,255,255,.62);
+      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    }
+    .dark .glass-surface {
+      background: rgba(15,23,42,.70);
+      border-color: rgba(148,163,184,.15);
+      box-shadow: 0 14px 40px rgba(0,0,0,.24), inset 0 1px 0 rgba(255,255,255,.04);
+    }
+    .v5-panel { border-radius: 18px; border: 1px solid rgba(148,163,184,.22); background: rgba(255,255,255,.72); }
+    .dark .v5-panel { background: rgba(15,23,42,.68); border-color: rgba(148,163,184,.16); }
+    .v5-control { border: 1px solid rgba(148,163,184,.28); border-radius: 11px; padding: 8px 11px; background: rgba(255,255,255,.76); color: inherit; font-size: 12px; }
+    .dark .v5-control { background: rgba(15,23,42,.76); border-color: rgba(148,163,184,.20); }
+    .v5-btn { border-radius: 11px; padding: 8px 12px; font-size: 12px; font-weight: 600; transition: .18s ease; }
+    .v5-btn:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid rgba(14,165,233,.42); outline-offset: 2px; }
+    .camera-stage { position:relative; overflow:hidden; border-radius:16px; background:#06111f; border:1px solid rgba(148,163,184,.24); aspect-ratio:16/9; min-height:210px; }
+    .camera-stage video { width:100%; height:100%; object-fit:contain; background:#06111f; display:block; }
+    .camera-stage video.thermal-ironbow { filter: grayscale(1) contrast(1.55) sepia(1) hue-rotate(325deg) saturate(3.7); }
+    .camera-stage video.thermal-whitehot { filter: grayscale(1) contrast(1.8) brightness(1.18); }
+    .camera-stage video.thermal-blackhot { filter: grayscale(1) invert(1) contrast(1.7); }
+    .camera-stage video.thermal-rainbow { filter: grayscale(1) hue-rotate(245deg) saturate(4) contrast(1.5); }
+    .camera-stage video.thermal-arctic { filter: grayscale(1) sepia(1) hue-rotate(155deg) saturate(3) contrast(1.6); }
+    .camera-stage video.thermal-lava { filter: grayscale(1) sepia(1) hue-rotate(300deg) saturate(4.5) contrast(1.8); }
+    .camera-stage .camera-hud { position:absolute; z-index:3; top:10px; left:10px; right:10px; display:flex; gap:8px; justify-content:space-between; align-items:flex-start; pointer-events:none; }
+    .camera-stage .camera-hud span { background:rgba(2,8,23,.76); color:#e2e8f0; border:1px solid rgba(148,163,184,.2); padding:5px 8px; border-radius:8px; font-size:10px; backdrop-filter:blur(12px); }
+    #visionOverlay { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:2; }
+    .mode-tab.active { background:#0284c7; color:white; box-shadow:0 3px 10px rgba(2,132,199,.22); }
+    .mode-tab { color:#64748b; background:rgba(148,163,184,.10); }
+    .dark .mode-tab { color:#cbd5e1; }
+    .camera-stat { background:rgba(148,163,184,.09); border:1px solid rgba(148,163,184,.16); border-radius:12px; padding:10px; }
+    .status-dot { width:7px; height:7px; display:inline-block; border-radius:50%; background:#94a3b8; margin-right:5px; }
+    .status-dot.live { background:#22c55e; box-shadow:0 0 0 4px rgba(34,197,94,.12); }
+    .status-dot.warn { background:#f59e0b; }
+    .status-dot.error { background:#f43f5e; }
+    .thermal-warning { background:linear-gradient(90deg,rgba(245,158,11,.14),rgba(249,115,22,.08)); border:1px solid rgba(245,158,11,.30); }
+    .dark .thermal-warning { background:rgba(120,53,15,.20); }
+    .demo-ribbon { background:linear-gradient(90deg,#0f766e,#0369a1); color:white; }
+
+    /* V5.1: higher contrast, readable data panels and impact charts */
+    :root { --cb-ink:#102033; --cb-muted:#40546b; --cb-blue:#0877c9; --cb-cyan:#0891b2; --cb-orange:#ea580c; --cb-red:#dc2626; --cb-green:#15803d; }
+    body { background:#edf3f9; color:var(--cb-ink); }
+    .dark body { background:#071321; color:#f8fafc; }
+    .v5-panel { background:#ffffff; border-color:#c7d4e2; box-shadow:0 8px 24px rgba(15,23,42,.055); }
+    .dark .v5-panel { background:#0b1a2b; border-color:#314a64; box-shadow:0 12px 30px rgba(0,0,0,.24); }
+    .v5-control { background:#ffffff; border-color:#9fb2c8; color:#102033; }
+    .dark .v5-control { background:#071726; border-color:#405d79; color:#f8fafc; }
+    .mode-tab { color:#334155; background:#e2eaf3; }
+    .dark .mode-tab { color:#e2e8f0; background:#14263a; }
+    .mode-tab.active { background:#075985; color:#ffffff; box-shadow:0 4px 12px rgba(7,89,133,.25); }
+    .camera-stage { background:#030b16; border:1px solid #40536b; box-shadow:0 16px 42px rgba(2,8,23,.22); }
+    .camera-stage video { object-fit:contain; }
+    .camera-stage .camera-hud span { background:rgba(2,8,23,.91); border-color:rgba(125,211,252,.35); color:#f8fafc; font-weight:700; letter-spacing:.04em; }
+    .sample-card { border:1px solid #b7c9dc; background:linear-gradient(145deg,#fff,#f1f7fc); color:#102033; transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease; }
+    .sample-card:hover { transform:translateY(-2px); border-color:#0284c7; box-shadow:0 10px 22px rgba(2,132,199,.12); }
+    .dark .sample-card { background:linear-gradient(145deg,#12263b,#0a1929); color:#f8fafc; border-color:#405b75; }
+    .dark .sample-card:hover { border-color:#38bdf8; }
+    .sample-thumb { min-height:76px; border-radius:11px; display:flex; align-items:center; justify-content:center; position:relative; overflow:hidden; background:linear-gradient(135deg,#082f49,#0369a1 52%,#0e7490); color:#fff; }
+    .sample-thumb::before { content:""; position:absolute; inset:0; opacity:.32; background:repeating-linear-gradient(0deg,transparent 0 13px,rgba(255,255,255,.35) 14px 15px); transform:skewY(-8deg) scale(1.4); }
+    .sample-thumb > * { position:relative; z-index:1; }
+    .sample-card.active { border:2px solid #0284c7; box-shadow:0 0 0 3px rgba(2,132,199,.13); }
+    .analytics-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+    .chart-card { background:#fff; border:1px solid #c7d4e2; border-radius:16px; padding:14px; min-width:0; }
+    .dark .chart-card { background:#0b1a2b; border-color:#314a64; }
+    .chart-title { color:#102033; font-size:12px; font-weight:800; letter-spacing:.01em; }
+    .dark .chart-title { color:#f8fafc; }
+    .chart-subtitle { color:#52667d; font-size:10px; margin-top:3px; }
+    .dark .chart-subtitle { color:#a9bfd5; }
+    .impact-metric { border-radius:13px; padding:12px; color:#fff; min-width:0; }
+    .impact-metric .metric-label { font-size:10px; font-weight:700; opacity:.9; }
+    .impact-metric .metric-value { font-size:22px; line-height:1.25; font-weight:800; letter-spacing:-.04em; margin-top:4px; }
+    .bar-chart { display:flex; flex-direction:column; gap:10px; margin-top:14px; }
+    .bar-row { display:grid; grid-template-columns:minmax(84px, .9fr) minmax(80px, 2fr) 44px; align-items:center; gap:8px; }
+    .bar-name { font-size:10px; color:#334155; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .dark .bar-name { color:#e2e8f0; }
+    .bar-track { background:#e5edf5; height:11px; border-radius:999px; overflow:hidden; }
+    .dark .bar-track { background:#1c3248; }
+    .bar-fill { height:100%; border-radius:999px; min-width:3px; transition:width .45s ease; }
+    .bar-value { font-size:10px; color:#102033; font-weight:800; text-align:right; font-variant-numeric:tabular-nums; }
+    .dark .bar-value { color:#f8fafc; }
+    .chart-legend { display:flex; flex-wrap:wrap; gap:12px; color:#52667d; font-size:10px; margin-top:12px; }
+    .dark .chart-legend { color:#adc2d7; }
+    .legend-dot { width:8px; height:8px; border-radius:3px; display:inline-block; margin-right:5px; }
+    .trend-svg { width:100%; height:150px; overflow:visible; display:block; margin-top:10px; }
+    .trend-svg text { font-family:Inter, sans-serif; font-size:9px; fill:#52667d; }
+    .dark .trend-svg text { fill:#afc2d6; }
+    .demo-data-banner { border:1px solid #f59e0b; background:#fff7ed; color:#9a3412; border-radius:12px; padding:9px 11px; font-size:10px; font-weight:800; letter-spacing:.025em; }
+    .dark .demo-data-banner { background:#3b220b; color:#fed7aa; border-color:#a16207; }
+    .detect-pill { display:inline-flex; align-items:center; gap:5px; border-radius:999px; padding:5px 9px; background:#082f49; color:#e0f2fe; font-size:10px; font-weight:700; border:1px solid #0e7490; }
+    @media(max-width:720px){ .analytics-grid{grid-template-columns:1fr;} }
+
+    @media (max-width: 640px) {
+      .camera-stage { min-height:180px; }
+      .camera-hud span { font-size:9px !important; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; scroll-behavior:auto !important; }
+    }
+
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-[#F8FAFC] text-[#0F172A] dark:bg-[#0B1120] dark:text-slate-100">
+
+  <!-- ==================== SLIM TOP NAVIGATION BAR ==================== -->
+  <header class="sticky top-0 z-40 bg-white/95 dark:bg-[#111827]/95 backdrop-blur border-b border-[#E2E8F0] dark:border-slate-800 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+    <!-- Brand & Subtitle -->
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-xl bg-sky-50 dark:bg-sky-500/15 border border-sky-200 dark:border-sky-500/30 flex items-center justify-center text-sky-600 dark:text-sky-400 shrink-0">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/>
+        </svg>
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="text-sm sm:text-base font-semibold tracking-tight text-slate-900 dark:text-white">Cloud-Break</h1>
+          <span class="hidden sm:inline-block text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Chennai Basin</span>
+        </div>
+        <p class="text-xs text-[#475569] dark:text-slate-400">Flood Response • Vision & Rescue Command Centre</p>
+      </div>
+    </div>
+
+    <!-- Calm Live Status Pill -->
+    <div class="hidden md:flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-xs text-slate-700 dark:text-slate-200">
+      <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+      <span id="topStatusSummary" class="font-medium">Chennai Basin • 1 Rescued • 3 Awaiting Help</span>
+      <span class="text-slate-300 dark:text-slate-600">|</span>
+      <span id="hdrClock" class="font-mono text-[11px] text-slate-500 dark:text-slate-400">--:--:-- IST</span>
+    </div>
+
+    <!-- Right Controls: Bell, Brief & Export, Theme Toggle -->
+    <div class="flex items-center gap-2">
+      <!-- Notification Bell -->
+      <div class="relative">
+        <button onclick="toggleNotifDrawer()" id="btnNotifBell" class="relative p-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition" title="Activity & SOS Notifications">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+          </svg>
+          <span id="notifBadge" class="hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center">0</span>
+        </button>
+
+        <!-- Notification Bell Dropdown Drawer -->
+        <div id="notifDrawer" class="hidden absolute right-0 mt-2 w-80 sm:w-96 max-w-[calc(100vw-24px)] bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-700 rounded-2xl shadow-xl z-50 overflow-hidden">
+          <div class="px-4 py-3 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+            <div>
+              <h3 class="text-xs font-semibold text-slate-900 dark:text-white">Recent Alerts & Rescue Updates</h3>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">Every call, verification, and rescue milestone</p>
+            </div>
+            <button onclick="clearNotifHistory()" class="text-[11px] text-sky-600 dark:text-sky-400 hover:underline">Clear</button>
+          </div>
+          <div id="notifDrawerList" class="max-h-80 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800"></div>
+        </div>
+      </div>
+
+      <!-- Brief & Export Shortcut -->
+      <button onclick="switchTab('brief')" class="px-3 py-2 rounded-xl text-xs font-medium bg-sky-600 hover:bg-sky-700 text-white shadow-sm transition">
+        Brief & Export
+      </button>
+
+      <!-- Light / Dark Mode Toggle -->
+      <button onclick="toggleTheme()" id="btnTheme" title="Switch Light / Dark Mode" class="p-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition text-sm">
+        🌙
+      </button>
+    </div>
+  </header>
+
+
+  <div class="demo-ribbon px-4 py-2 text-[11px] sm:text-xs flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-center">
+    <strong>DEMONSTRATION ENVIRONMENT</strong><span class="opacity-80">•</span><span>Map, SOS records, rescue movements and agent messages use sample data. No emergency service or drone is connected.</span>
+  </div>
+
+  <!-- ==================== FLOATING CLEAN TOAST STACK ==================== -->
+  <div id="toastStack" class="fixed top-16 right-4 z-50 flex flex-col gap-2 w-80 sm:w-96 max-w-[calc(100vw-32px)] pointer-events-none"></div>
+
+  <!-- ==================== MAIN 2-COLUMN WORKSPACE ==================== -->
+  <main class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 p-4 max-w-[1760px] w-full mx-auto">
+
+    <!-- LEFT / MAIN AREA (~62% width -> 7 of 12 cols): ILLUSTRATED TACTICAL MAP -->
+    <section class="lg:col-span-7 flex flex-col bg-white dark:bg-[#111827] border border-[#E2E8F0] dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden min-h-[540px] lg:h-[calc(100vh-132px)]">
+
+      <!-- Map Viewport -->
+      <div id="mapViewport" class="relative flex-1 overflow-hidden bg-[#dbeafe] dark:bg-[#0c223d] select-none cursor-grab active:cursor-grabbing">
+        <svg id="tacticalMap" viewBox="0 0 920 620" class="w-full h-full block">
+          <defs>
+            <radialGradient id="sarFloodGrad" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#0284c7" stop-opacity="0.45" />
+              <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.14" />
+            </radialGradient>
+            <filter id="softBlur" x="-15%" y="-15%" width="130%" height="130%">
+              <feGaussianBlur stdDeviation="5" />
+            </filter>
+          </defs>
+
+          <g id="mapTransformGroup">
+            <!-- Base Landmass -->
+            <rect x="-200" y="-200" width="1400" height="1100" class="map-land" />
+
+            <!-- Subtle Topographic Contour Lines -->
+            <g fill="none" class="map-contour" stroke-width="1">
+              <path d="M -50,180 Q 180,150 380,220 T 760,210" />
+              <path d="M -50,310 Q 200,280 410,360 T 740,340" />
+              <path d="M -50,470 Q 220,430 440,510 T 720,490" />
+            </g>
+
+            <!-- Bay of Bengal Coastline (East) -->
+            <path d="M 760,-40 C 748,80 738,195 728,310 C 720,410 710,520 702,660 L 1100,660 L 1100,-40 Z" class="map-ocean" stroke="#93c5fd" stroke-width="2" />
+            <text x="812" y="295" fill="#0369a1" fill-opacity="0.45" font-family="Inter" font-size="13" font-weight="600" letter-spacing="4" transform="rotate(90 812 295)">BAY OF BENGAL</text>
+
+            <!-- Marina Beach Sand Strip -->
+            <path d="M 749,40 C 739,140 731,220 724,305 L 735,307 C 742,220 750,140 760,40 Z" fill="#fde68a" fill-opacity="0.6" />
+
+            <!-- Pallikaranai Marshland & Guindy Park -->
+            <ellipse cx="435" cy="540" rx="95" ry="40" fill="#a7f3d0" fill-opacity="0.38" stroke="#10b981" stroke-opacity="0.4" stroke-dasharray="4 3" />
+            <text x="435" y="544" text-anchor="middle" fill="#047857" font-family="Inter" font-size="9.5" font-weight="600">Pallikaranai Marsh</text>
+            <ellipse cx="375" cy="275" rx="46" ry="24" fill="#bbf7d0" fill-opacity="0.4" />
+
+            <!-- Editorial City Neighborhood Blocks -->
+            <g class="map-block" stroke-width="1">
+              <rect x="200" y="65" width="95" height="48" rx="6"/>
+              <rect x="475" y="75" width="75" height="45" rx="6"/>
+              <rect x="570" y="80" width="90" height="48" rx="6"/>
+              <rect x="330" y="150" width="85" height="52" rx="6"/>
+              <rect x="440" y="165" width="95" height="48" rx="6"/>
+              <rect x="565" y="175" width="110" height="58" rx="6"/>
+              <rect x="195" y="245" width="95" height="52" rx="6"/>
+              <rect x="480" y="268" width="82" height="44" rx="6"/>
+              <rect x="595" y="285" width="85" height="52" rx="6"/>
+              <rect x="275" y="385" width="102" height="56" rx="6"/>
+              <rect x="455" y="395" width="95" height="48" rx="6"/>
+              <rect x="125" y="455" width="92" height="52" rx="6"/>
+            </g>
+
+            <!-- Cooum River -->
+            <path d="M -20,120 C 120,110 240,148 380,132 C 510,118 620,152 745,142" fill="none" class="map-river" stroke-width="13" stroke-linecap="round" />
+            <text x="270" y="122" fill="#0369a1" font-family="Inter" font-size="9.5" font-weight="600">Cooum River</text>
+
+            <!-- Adyar River -->
+            <path d="M -20,355 C 120,360 220,320 350,335 C 480,350 585,325 726,340" fill="none" class="map-river" stroke-width="16" stroke-linecap="round" />
+            <text x="155" y="348" fill="#0369a1" font-family="Inter" font-size="9.5" font-weight="600">Adyar River</text>
+
+            <!-- Dynamic Map Layers -->
+            <g id="svgLayerSAR"></g>
+            <g id="svgLayerRoads"></g>
+            <g id="svgLayerRoutes"></g>
+            <g id="svgLayerFacilities"></g>
+            <g id="svgLayerUnits"></g>
+            <g id="svgLayerSOS"></g>
+            <g id="svgLayerFOV"></g>
+
+            <!-- Soft Drifting Optical Cloud Cover -->
+            <g id="svgLayerClouds" class="pointer-events-none">
+              <g class="cloud-drift" opacity="0.62" filter="url(#softBlur)">
+                <ellipse cx="310" cy="215" rx="180" ry="90" fill="#ffffff" />
+                <ellipse cx="485" cy="265" rx="205" ry="105" fill="#f1f5f9" />
+                <ellipse cx="265" cy="395" rx="165" ry="82" fill="#ffffff" />
+                <ellipse cx="555" cy="415" rx="185" ry="90" fill="#e2e8f0" />
+              </g>
+            </g>
+          </g>
+        </svg>
+
+        <!-- Minimal Floating Pill Controls (Top-Left) -->
+        <div class="absolute top-3 left-3 z-10 flex flex-wrap items-center gap-1.5 max-w-[78%]">
+          <button onclick="toggleMapLayer('clouds')" id="lyrBtn-clouds" class="px-2.5 py-1.5 rounded-full text-xs font-medium bg-white/95 dark:bg-slate-900/90 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 shadow-sm transition">
+            ☁️ Cloud Cover
+          </button>
+          <button onclick="toggleMapLayer('sar')" id="lyrBtn-sar" class="px-2.5 py-1.5 rounded-full text-xs font-medium bg-sky-600 text-white border border-sky-600 shadow-sm transition">
+            📡 Radar Flood View
+          </button>
+          <button onclick="toggleMapLayer('roads')" id="lyrBtn-roads" class="px-2.5 py-1.5 rounded-full text-xs font-medium bg-emerald-600 text-white border border-emerald-600 shadow-sm transition">
+            🛣️ Roads
+          </button>
+          <button onclick="toggleMapLayer('fov')" id="lyrBtn-fov" class="px-2.5 py-1.5 rounded-full text-xs font-medium bg-indigo-600 text-white border border-indigo-600 shadow-sm transition">
+            🚁 Drone View
+          </button>
+        </div>
+
+        <!-- Zoom +/- and Reset (Top-Right) -->
+        <div class="absolute top-3 right-3 z-10 flex flex-col gap-1">
+          <button onclick="zoomMap(1.18)" class="w-8 h-8 rounded-xl bg-white/95 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 shadow-sm font-semibold">+</button>
+          <button onclick="zoomMap(0.84)" class="w-8 h-8 rounded-xl bg-white/95 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 shadow-sm font-semibold">−</button>
+          <button onclick="resetMapView()" class="w-8 h-8 rounded-xl bg-white/95 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 shadow-sm text-xs" title="Reset Map View">⟲</button>
+        </div>
+
+        <!-- Live Drone Accuracy Floating Badge (Bottom-Left of Map) -->
+        <div class="absolute bottom-3 left-3 z-10 bg-white/95 dark:bg-slate-900/90 backdrop-blur border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 shadow-sm text-xs">
+          <div class="flex items-center gap-2">
+            <span class="font-semibold text-slate-800 dark:text-slate-100">Illustrative Camera Geometry</span>
+            <span id="mapFovBadge" class="px-2 py-0.5 rounded-full font-mono text-[11px] font-medium bg-emerald-50 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300">4.6m (On target)</span>
+          </div>
+          <div id="mapFovCoords" class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Click any road to mark it flooded • Double-click map to send drone</div>
+        </div>
+      </div>
+
+      <!-- Sleek Bottom Bar: Flood Progression Slider + Drone FOV Quick Controls -->
+      <div class="px-4 py-3 bg-white dark:bg-[#111827] border-t border-[#E2E8F0] dark:border-slate-800 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3 flex-1 min-w-[200px]">
+          <span class="text-xs font-medium text-slate-700 dark:text-slate-300 whitespace-nowrap">Demo Flood Layer</span>
+          <input type="range" id="floodSlider" min="0" max="100" value="70" oninput="setFloodLevel(this.value)" class="flex-1 h-1.5 bg-slate-200 dark:bg-slate-700 rounded-lg cursor-pointer">
+          <span id="floodPctLabel" class="font-mono text-xs font-semibold text-sky-600 dark:text-sky-400 w-9 text-right">70%</span>
+        </div>
+
+        <div class="flex items-center gap-3 text-xs">
+          <div class="flex items-center gap-1.5">
+            <span class="text-slate-500 dark:text-slate-400">Drone Tilt:</span>
+            <input type="range" id="quickPitch" min="0" max="65" value="25" oninput="syncQuickPitch(this.value)" class="w-20 h-1.5 bg-slate-200 dark:bg-slate-700 rounded-lg cursor-pointer">
+            <span id="quickPitchVal" class="font-mono text-slate-700 dark:text-slate-300 w-7">25°</span>
+          </div>
+          <button onclick="switchTab('camera')" class="text-sky-600 dark:text-sky-400 font-medium hover:underline whitespace-nowrap">Camera Lab →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT AREA (~38% width -> 5 of 12 cols): 4-TAB WORKSPACE -->
+    <section class="lg:col-span-5 flex flex-col bg-white dark:bg-[#111827] border border-[#E2E8F0] dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden lg:h-[calc(100vh-132px)]">
+
+      <!-- Clean 4-Tab Navigation -->
+      <nav class="grid grid-cols-5 bg-slate-50 dark:bg-slate-900/60 border-b border-[#E2E8F0] dark:border-slate-800 p-1.5 gap-1 shrink-0">
+        <button onclick="switchTab('sos')" id="tabBtn-sos" class="py-2 px-2 rounded-xl text-xs font-semibold bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm transition truncate">
+          SOS & Rescue
+        </button>
+        <button onclick="switchTab('drone')" id="tabBtn-drone" class="py-2 px-2 rounded-xl text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition truncate">
+          Drone & Accuracy
+        </button>
+        <button onclick="switchTab('team')" id="tabBtn-team" class="py-2 px-2 rounded-xl text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition truncate">
+          AI Team
+        </button>
+        <button onclick="switchTab('camera')" id="tabBtn-camera" class="py-2 px-2 rounded-xl text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition truncate">
+          Camera Lab
+        </button>
+        <button onclick="switchTab('brief')" id="tabBtn-brief" class="py-2 px-2 rounded-xl text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition truncate">
+          Situation Brief
+        </button>
+      </nav>
+
+      <!-- ==================== TAB 1: SOS & RESCUE ==================== -->
+      <div id="panel-sos" class="flex-1 flex flex-col overflow-hidden">
+        <!-- Header & Filters -->
+        <div class="p-4 border-b border-slate-100 dark:border-slate-800 space-y-3 shrink-0">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-semibold text-slate-900 dark:text-white">Incoming Distress Calls</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Fact-check calls against radar & dispatch nearby teams.</p>
+            </div>
+            <button onclick="simulateIncomingSOS()" class="px-3 py-1.5 rounded-xl text-xs font-medium bg-rose-600 hover:bg-rose-700 text-white shadow-sm transition shrink-0">
+              + Simulate New Call
+            </button>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap gap-1.5">
+              <button onclick="setSosFilter('all')" id="flt-all" class="px-2.5 py-1 rounded-full text-xs font-medium bg-slate-900 dark:bg-white text-white dark:text-slate-900">All Calls</button>
+              <button onclick="setSosFilter('needs_rescue')" id="flt-needs_rescue" class="px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Needs Rescue</button>
+              <button onclick="setSosFilter('rescued')" id="flt-rescued" class="px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Rescued</button>
+              <button onclick="setSosFilter('rumour')" id="flt-rumour" class="px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Rumours Cleared</button>
+            </div>
+            <button onclick="verifyAllPendingSOS()" class="text-xs font-medium text-sky-600 dark:text-sky-400 hover:underline">
+              Verify All Pending
+            </button>
+          </div>
+
+          <!-- Available Rescue Teams Strip -->
+          <div class="flex items-center justify-between text-xs bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60 rounded-xl px-3 py-2 text-slate-600 dark:text-slate-300">
+            <span>🚤 Rescue Boats: <strong id="invBoats" class="text-slate-900 dark:text-white">3 of 3 ready</strong></span>
+            <span>🚑 4x4 Ambulances: <strong id="invAmb" class="text-slate-900 dark:text-white">3 of 3 ready</strong></span>
+          </div>
+        </div>
+
+        <!-- SOS Feed List -->
+        <div id="sosList" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
+      </div>
+
+      <!-- ==================== TAB 2: DRONE & ACCURACY ==================== -->
+      <div id="panel-drone" class="hidden flex-1 overflow-y-auto p-4 space-y-4">
+        <!-- Sector Selector & Spot Button -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5">
+            <button onclick="selectDrone('UAV-01')" id="uavBtn-UAV-01" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-sky-600 text-white">UAV-01</button>
+            <button onclick="selectDrone('UAV-02')" id="uavBtn-UAV-02" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">UAV-02</button>
+            <button onclick="selectDrone('UAV-03')" id="uavBtn-UAV-03" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">UAV-03</button>
+          </div>
+          <button onclick="spotNewTarget()" class="px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-900 dark:bg-slate-700 text-white hover:opacity-90 transition">
+            + Spot New Target
+          </button>
+        </div>
+
+        <!-- Demonstration-only UAV Canvas; real video is in Camera Lab -->
+        <div class="relative rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-900 aspect-video w-full shadow-sm">
+          <canvas id="uavCanvas" class="w-full h-full block"></canvas>
+          <div class="absolute top-2.5 left-2.5 bg-slate-900/80 backdrop-blur px-2.5 py-1 rounded-lg text-[11px] font-medium text-white flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span id="uavFeedLabel">UAV-01 • SIMULATED Velachery Aerial Sweep</span>
+          </div>
+          <div id="uavEdgeHud" class="absolute bottom-2.5 left-2.5 bg-slate-900/80 backdrop-blur px-2.5 py-1 rounded-lg text-[11px] font-mono text-sky-200">
+            SIMULATION • No UAV hardware connected
+          </div>
+        </div>
+
+        <!-- Edge vs Cloud Processing Comparison -->
+        <div class="flex items-center justify-between gap-3 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/70 rounded-xl p-3">
+          <div>
+            <div class="text-xs font-semibold text-slate-900 dark:text-white">Video Processing Mode</div>
+            <div id="commsDesc" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Demonstration only: edge-computing hardware is not connected.</div>
+          </div>
+          <div class="flex bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg p-0.5 shrink-0">
+            <button onclick="setCommsMode('edge')" id="btnCommsEdge" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-600 text-white">Onboard Edge</button>
+            <button onclick="setCommsMode('cloud')" id="btnCommsCloud" class="px-2.5 py-1 rounded-md text-xs font-medium text-slate-500">Cloud Stream</button>
+          </div>
+        </div>
+
+        <!-- 10-Metre Georeferencing Camera FOV Lab -->
+        <div class="bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/70 rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 class="text-xs font-semibold text-slate-900 dark:text-white">Ground Accuracy & Camera Footprint Lab</h3>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">Keep ground error under 10.0m so rescue boats get exact coordinates.</p>
+            </div>
+            <span id="labMpePill" class="px-2.5 py-1 rounded-full font-mono text-xs font-semibold bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 shrink-0">4.6m • Good</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
+            <div class="space-y-2.5">
+              <div>
+                <div class="flex justify-between text-xs"><span class="text-slate-600 dark:text-slate-300">Drone Altitude</span><strong id="valAlt" class="font-mono text-slate-900 dark:text-white">90m</strong></div>
+                <input type="range" id="slAlt" min="30" max="200" value="90" oninput="updateUavTelemetry()" class="w-full h-1.5 bg-slate-200 dark:bg-slate-700 rounded-lg cursor-pointer">
+              </div>
+              <div>
+                <div class="flex justify-between text-xs"><span class="text-slate-600 dark:text-slate-300">Camera Pitch (Tilt)</span><strong id="valPitch" class="font-mono text-slate-900 dark:text-white">25°</strong></div>
+                <input type="range" id="slPitch" min="0" max="65" value="25" oninput="updateUavTelemetry()" class="w-full h-1.5 bg-slate-200 dark:bg-slate-700 rounded-lg cursor-pointer">
+              </div>
+              <div>
+                <div class="flex justify-between text-xs"><span class="text-slate-600 dark:text-slate-300">Camera Roll</span><strong id="valRoll" class="font-mono text-slate-900 dark:text-white">0°</strong></div>
+                <input type="range" id="slRoll" min="-30" max="30" value="0" oninput="updateUavTelemetry()" class="w-full h-1.5 bg-slate-200 dark:bg-slate-700 rounded-lg cursor-pointer">
+              </div>
+              <div>
+                <div class="flex justify-between text-xs"><span class="text-slate-600 dark:text-slate-300">Lens Focal Length</span><strong id="valFocal" class="font-mono text-slate-900 dark:text-white">24mm</strong></div>
+                <input type="range" id="slFocal" min="16" max="50" value="24" oninput="updateUavTelemetry()" class="w-full h-1.5 bg-slate-200 dark:bg-slate-700 rounded-lg cursor-pointer">
+              </div>
+            </div>
+
+            <div class="flex flex-col items-center">
+              <canvas id="bullseyeCanvas" width="150" height="150" class="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700"></canvas>
+              <span class="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5">Dashed circle = 10.0m goal</span>
+            </div>
+          </div>
+          <p id="mpePlainWarning" class="text-xs text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-500/10 rounded-xl px-3 py-2">
+            Camera angle is steady. Coordinates are accurate enough to guide rescue teams straight to the rooftop.
+          </p>
+        </div>
+      </div>
+
+
+      <!-- ==================== TAB 5: CAMERA LAB ==================== -->
+      <div id="panel-camera" class="hidden flex-1 overflow-y-auto p-4 space-y-4">
+        <div class="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-cyan-500"></span><h2 class="text-sm font-extrabold tracking-tight text-slate-900 dark:text-white">Flood Vision & Video Analysis</h2></div>
+            <p class="text-xs text-slate-600 dark:text-slate-300 mt-1">Preloaded flood footage, annotated detection demonstrations and impact analytics. No live webcam is used.</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-cyan-100 text-cyan-900 dark:bg-cyan-950 dark:text-cyan-200 border border-cyan-300 dark:border-cyan-800">SAMPLE FOOTAGE MODE</span>
+        </div>
+
+        <div class="grid grid-cols-3 gap-1.5 p-1.5 rounded-xl bg-slate-200 dark:bg-slate-900 border border-slate-300 dark:border-slate-700">
+          <button class="mode-tab active rounded-lg px-2 py-2 text-[11px] font-bold" id="camMode-samples" onclick="setCameraMode('samples')">Flood Library</button>
+          <button class="mode-tab rounded-lg px-2 py-2 text-[11px] font-bold" id="camMode-detection" onclick="setCameraMode('detection')">AI Detection</button>
+          <button class="mode-tab rounded-lg px-2 py-2 text-[11px] font-bold" id="camMode-thermal" onclick="setCameraMode('thermal')">Thermal Demo</button>
+        </div>
+
+        <section class="v5-panel p-3 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="text-xs font-extrabold text-slate-900 dark:text-white" id="cameraModeTitle">Flood response sample videos</div>
+              <div class="text-[11px] text-slate-600 dark:text-slate-300" id="cameraModeDescription">Choose a sample clip below to play flood footage in the viewer.</div>
+            </div>
+            <span class="text-[10px] font-bold text-cyan-800 dark:text-cyan-200"><i id="cameraStatusDot" class="status-dot warn"></i><span id="cameraStatusText">Waiting for sample</span></span>
+          </div>
+
+          <div class="camera-stage" id="cameraStage">
+            <video id="visionVideo" playsinline controls preload="metadata" aria-label="Flood sample video player"></video>
+            <canvas id="visionOverlay"></canvas>
+            <div class="camera-hud">
+              <span id="cameraHudSource">SOURCE: SAMPLE LIBRARY</span>
+              <span id="cameraHudMode">SAMPLE RGB</span>
+            </div>
+            <div id="cameraEmptyState" class="absolute inset-0 z-[1] flex flex-col items-center justify-center text-center p-5 pointer-events-none">
+              <div class="w-12 h-12 rounded-2xl bg-sky-900/90 border border-cyan-400/60 flex items-center justify-center text-cyan-200 text-2xl mb-3">▶</div>
+              <div class="text-sm font-extrabold text-white">Select a flood sample to begin</div>
+              <div class="text-xs text-slate-300 mt-1 max-w-xs">Play sample flood footage, then run the annotated detection demonstration or thermal colour view.</div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="toggleSamplePlayback()" id="btnSamplePlay" class="v5-btn bg-sky-700 hover:bg-sky-800 text-white">Play / Pause</button>
+            <button onclick="restartSampleVideo()" class="v5-btn bg-slate-200 text-slate-800 dark:bg-slate-700 dark:text-white">Restart</button>
+            <button onclick="runVisionAnalysis()" class="v5-btn bg-emerald-700 hover:bg-emerald-800 text-white">Run Detection Demo</button>
+            <button onclick="clearVisionDetections()" class="v5-btn bg-slate-200 text-slate-800 dark:bg-slate-700 dark:text-white">Clear Boxes</button>
+          </div>
+          <div id="cameraMessage" class="text-[11px] text-slate-600 dark:text-slate-300" role="status" aria-live="polite">Choose one of the sample clips below. No camera permission is requested.</div>
+        </section>
+
+        <section id="cameraControls-samples" class="v5-panel p-3 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div><div class="text-xs font-extrabold text-slate-900 dark:text-white">Flood Footage Library</div><div class="text-[10px] text-slate-600 dark:text-slate-300 mt-0.5">Select a clip to load it into the player.</div></div>
+            <span class="text-[10px] font-bold text-emerald-700 dark:text-emerald-300">3 EXTERNAL SAMPLE CLIPS</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <button id="sampleCard-aerial" onclick="loadFloodSample('aerial')" class="sample-card rounded-xl p-2.5 text-left">
+              <div class="sample-thumb"><span class="text-3xl">🌊</span><span class="absolute bottom-2 left-2 text-[9px] font-extrabold">AERIAL VIEW</span></div>
+              <div class="mt-2 text-[11px] font-extrabold">Flooded area from above</div>
+              <div class="text-[10px] opacity-75 mt-1">Roads, buildings and floodwater · 29 sec</div>
+              <div class="text-[10px] font-bold text-sky-700 dark:text-cyan-300 mt-2">Play sample →</div>
+            </button>
+            <button id="sampleCard-city" onclick="loadFloodSample('city')" class="sample-card rounded-xl p-2.5 text-left">
+              <div class="sample-thumb" style="background:linear-gradient(135deg,#164e63,#0e7490 50%,#1d4ed8)"><span class="text-3xl">🏙️</span><span class="absolute bottom-2 left-2 text-[9px] font-extrabold">URBAN FLOOD</span></div>
+              <div class="mt-2 text-[11px] font-extrabold">Flooded city aerial</div>
+              <div class="text-[10px] opacity-75 mt-1">City blocks and widespread water · 15 sec</div>
+              <div class="text-[10px] font-bold text-sky-700 dark:text-cyan-300 mt-2">Play sample →</div>
+            </button>
+            <button id="sampleCard-street" onclick="loadFloodSample('street')" class="sample-card rounded-xl p-2.5 text-left">
+              <div class="sample-thumb" style="background:linear-gradient(135deg,#7c2d12,#c2410c 48%,#0f172a)"><span class="text-3xl">🚧</span><span class="absolute bottom-2 left-2 text-[9px] font-extrabold">ROAD FLOOD</span></div>
+              <div class="mt-2 text-[11px] font-extrabold">Street flooding in rain</div>
+              <div class="text-[10px] opacity-75 mt-1">Vehicle and waterlogged roadway · 5 sec</div>
+              <div class="text-[10px] font-bold text-sky-700 dark:text-cyan-300 mt-2">Play sample →</div>
+            </button>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 border-t border-slate-200 dark:border-slate-700 pt-3">
+            <label class="v5-btn bg-slate-900 text-white dark:bg-cyan-700 cursor-pointer">Upload Your Flood Video<input id="sampleVideoUpload" type="file" accept="video/*" class="hidden" onchange="loadUploadedVideo(event)"></label>
+            <button onclick="startSyntheticFloodDemo()" class="v5-btn bg-indigo-700 hover:bg-indigo-800 text-white">Play Synthetic Flood Simulation</button>
+            <span class="text-[10px] text-slate-600 dark:text-slate-300">Uploaded files stay in this browser session.</span>
+          </div>
+          <div class="text-[10px] text-slate-600 dark:text-slate-300 leading-relaxed">Sample sources: Pexels free stock clips by Shubh Haque, Oscar Arce and D Goug. Clips are externally hosted and require internet access. Use the source links listed below for creator and licence information.</div>
+        </section>
+
+        <section id="cameraControls-detection" class="hidden v5-panel p-3 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div><div class="text-xs font-extrabold text-slate-900 dark:text-white">Video Detection Demonstration</div><div class="text-[10px] text-slate-600 dark:text-slate-300 mt-0.5">Illustrative boxes placed over the selected sample clip.</div></div>
+            <span class="px-2 py-1 rounded-full bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200 text-[9px] font-extrabold">DEMO ANNOTATIONS</span>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <div class="camera-stat"><div class="text-[10px] text-slate-600 dark:text-slate-300">Water regions</div><div class="text-xl font-extrabold text-cyan-700 dark:text-cyan-300" id="detWaterCount">—</div></div>
+            <div class="camera-stat"><div class="text-[10px] text-slate-600 dark:text-slate-300">Road regions</div><div class="text-xl font-extrabold text-amber-700 dark:text-amber-300" id="detRoadCount">—</div></div>
+            <div class="camera-stat"><div class="text-[10px] text-slate-600 dark:text-slate-300">Structure regions</div><div class="text-xl font-extrabold text-emerald-700 dark:text-emerald-300" id="detStructureCount">—</div></div>
+            <div class="camera-stat"><div class="text-[10px] text-slate-600 dark:text-slate-300">Vehicle regions</div><div class="text-xl font-extrabold text-rose-700 dark:text-rose-300" id="detVehicleCount">—</div></div>
+          </div>
+          <div class="flex flex-wrap gap-2"><button onclick="runVisionAnalysis()" class="v5-btn bg-emerald-700 text-white">Run Sample Detection</button><button onclick="clearVisionDetections()" class="v5-btn bg-slate-200 text-slate-800 dark:bg-slate-700 dark:text-white">Clear Detection Overlay</button></div>
+          <div id="visionDetectionList" class="rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 p-3 text-[11px] text-slate-700 dark:text-slate-200">No sample annotations active. Choose a clip and run the detection demo.</div>
+          <p class="text-[10px] text-slate-600 dark:text-slate-300">These are preset visual annotations for the demonstration and are not produced by an AI model. Do not treat the boxes as confirmed persons, vehicles or rescue priorities.</p>
+        </section>
+
+        <section id="cameraControls-thermal" class="hidden v5-panel p-3 space-y-3">
+          <div class="thermal-warning rounded-xl p-3 text-[11px] text-amber-950 dark:text-amber-200"><strong>SIMULATED THERMAL COLOUR VIEW.</strong> This applies a colour filter to ordinary sample footage. It does not detect body heat or measure temperature and is not a real infrared camera.</div>
+          <div class="flex flex-wrap items-center justify-between gap-2"><div class="text-xs font-extrabold text-slate-900 dark:text-white">Thermal Palette Preview</div><select id="thermalPalette" class="v5-control" onchange="setThermalPalette(this.value)"><option value="ironbow">Ironbow</option><option value="whitehot">White Hot</option><option value="blackhot">Black Hot</option><option value="rainbow">Rainbow</option><option value="arctic">Arctic</option><option value="lava">Lava</option></select></div>
+          <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-200"><input type="checkbox" id="thermalDemoToggle" checked onchange="toggleThermalDemo(this.checked)"> Apply thermal colour palette to selected sample</label>
+          <div class="flex flex-wrap gap-2"><button onclick="setCameraMode('samples')" class="v5-btn bg-slate-200 text-slate-800 dark:bg-slate-700 dark:text-white">Return to RGB Sample</button><button onclick="setCameraMode('thermal')" class="v5-btn bg-orange-700 text-white">Apply Thermal Demo</button></div>
+        </section>
+
+        <section class="space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2"><div><h3 class="text-sm font-extrabold text-slate-900 dark:text-white">Flood Impact Analytics</h3><p class="text-[10px] text-slate-600 dark:text-slate-300 mt-0.5">Area-wise scenario estimates and sample incident distribution.</p></div><span class="px-2 py-1 rounded-full bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200 text-[9px] font-extrabold">SIMULATED DATASET</span></div>
+          <div class="demo-data-banner">DEMO SCENARIO ONLY — THESE FIGURES ARE ILLUSTRATIVE, NOT LIVE CHENNAI FLOOD MEASUREMENTS.</div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <div class="impact-metric" style="background:linear-gradient(135deg,#075985,#0891b2)"><div class="metric-label">Affected area</div><div class="metric-value" id="impactTotalArea">140 ha</div></div>
+            <div class="impact-metric" style="background:linear-gradient(135deg,#9a3412,#f97316)"><div class="metric-label">Peak sample depth</div><div class="metric-value" id="impactPeakDepth">1.8 m</div></div>
+            <div class="impact-metric" style="background:linear-gradient(135deg,#166534,#22a06b)"><div class="metric-label">Sample SOS reports</div><div class="metric-value" id="impactTotalSos">43</div></div>
+            <div class="impact-metric" style="background:linear-gradient(135deg,#7c2d12,#be123c)"><div class="metric-label">Sample zones</div><div class="metric-value" id="impactZoneCount">05</div></div>
+          </div>
+          <div class="analytics-grid">
+            <article class="chart-card"><div class="chart-title">Estimated affected area by zone</div><div class="chart-subtitle">Illustrative hectares</div><div class="bar-chart" id="impactAreaChart"></div><div class="chart-legend"><span><i class="legend-dot" style="background:#0891b2"></i>Area affected</span></div></article>
+            <article class="chart-card"><div class="chart-title">Sample average water depth</div><div class="chart-subtitle">Illustrative depth in metres</div><div class="bar-chart" id="impactDepthChart"></div><div class="chart-legend"><span><i class="legend-dot" style="background:#f97316"></i>Estimated depth</span></div></article>
+            <article class="chart-card"><div class="chart-title">SOS reports by zone</div><div class="chart-subtitle">Training-scenario report distribution</div><div class="bar-chart" id="impactSosChart"></div><div class="chart-legend"><span><i class="legend-dot" style="background:#16a34a"></i>Sample reports</span></div></article>
+            <article class="chart-card"><div class="chart-title">Flood extent trend</div><div class="chart-subtitle">Illustrative six-step scenario progression</div><div id="impactTrendChart"></div><div class="chart-legend"><span><i class="legend-dot" style="background:#8b5cf6"></i>Sample affected area</span></div></article>
+          </div>
+          <div class="chart-card"><div class="chart-title">Sample detection categories</div><div class="chart-subtitle">Updates when the detection demonstration is run.</div><div id="detectionCategorySummary" class="flex flex-wrap gap-2 mt-3"><span class="detect-pill">No annotations active</span></div></div>
+        </section>
+
+        <section class="v5-panel p-3 space-y-2">
+          <div class="text-xs font-extrabold text-slate-900 dark:text-white">Sample Video Credits & Sources</div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[10px]">
+            <a class="text-sky-700 dark:text-cyan-300 underline" href="https://www.pexels.com/video/drone-footage-of-a-flooded-area-4945596/" target="_blank" rel="noopener">Flooded area aerial — Shubh Haque / Pexels</a>
+            <a class="text-sky-700 dark:text-cyan-300 underline" href="https://www.pexels.com/video/aerial-view-of-flooded-city-in-chilpancingo-32835375/" target="_blank" rel="noopener">Flooded city aerial — Oscar Arce / Pexels</a>
+            <a class="text-sky-700 dark:text-cyan-300 underline" href="https://www.pexels.com/video/street-flooding-18640859/" target="_blank" rel="noopener">Street flooding — D Goug / Pexels</a>
+          </div>
+          <p class="text-[10px] text-slate-600 dark:text-slate-300">Pexels lists these clips under its free video licence. External hosting, internet availability and provider terms apply.</p>
+        </section>
+      </div>
+
+      <!-- ==================== TAB 3: AI TEAM ==================== -->
+      <div id="panel-team" class="hidden flex-1 flex flex-col overflow-hidden p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2 shrink-0">
+          <div>
+            <h2 class="text-sm font-semibold text-slate-900 dark:text-white">Collaborative AI Relief Team</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Six scripted demonstration agents. Live AI services are not connected.</p>
+          </div>
+          <button onclick="runTeamSync()" id="btnTeamSync" class="px-3 py-1.5 rounded-xl text-xs font-medium bg-sky-600 hover:bg-sky-700 text-white shadow-sm transition shrink-0">
+            Run Team Sync
+          </button>
+        </div>
+
+        <!-- 6 Humanized Agent Cards -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 shrink-0">
+          <div id="ag-radar" class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/70 transition">
+            <div class="flex items-center justify-between"><span class="text-xs font-semibold">Radar Analyst</span><span class="led w-2 h-2 rounded-full bg-emerald-500"></span></div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Tracks flood depth</div>
+          </div>
+          <div id="ag-spotter" class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/70 transition">
+            <div class="flex items-center justify-between"><span class="text-xs font-semibold">Drone Spotter</span><span class="led w-2 h-2 rounded-full bg-emerald-500"></span></div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Finds stranded people</div>
+          </div>
+          <div id="ag-fact" class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/70 transition">
+            <div class="flex items-center justify-between"><span class="text-xs font-semibold">Fact-Checker</span><span class="led w-2 h-2 rounded-full bg-emerald-500"></span></div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Clears false rumours</div>
+          </div>
+          <div id="ag-route" class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/70 transition">
+            <div class="flex items-center justify-between"><span class="text-xs font-semibold">Route Planner</span><span class="led w-2 h-2 rounded-full bg-emerald-500"></span></div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Finds open roads</div>
+          </div>
+          <div id="ag-priority" class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/70 transition">
+            <div class="flex items-center justify-between"><span class="text-xs font-semibold">Priority Lead</span><span class="led w-2 h-2 rounded-full bg-emerald-500"></span></div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Ranks urgent calls</div>
+          </div>
+          <div id="ag-dispatch" class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/70 transition">
+            <div class="flex items-center justify-between"><span class="text-xs font-semibold">Rescue Coord</span><span class="led w-2 h-2 rounded-full bg-emerald-500"></span></div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Dispatches teams</div>
+          </div>
+        </div>
+
+        <!-- Natural Team Discussion Feed -->
+        <div id="teamFeed" class="flex-1 overflow-y-auto bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 rounded-2xl p-3 space-y-2.5"></div>
+
+        <!-- Natural Language Command Input -->
+        <div class="space-y-2 shrink-0">
+          <div class="flex flex-wrap gap-1.5">
+            <button onclick="execNaturalCmd('Check all pending calls')" class="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-[11px] text-slate-600 dark:text-slate-300 hover:bg-sky-50 hover:text-sky-700 transition">Check all pending calls</button>
+            <button onclick="execNaturalCmd('Send rescue teams to verified calls')" class="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-[11px] text-slate-600 dark:text-slate-300 hover:bg-emerald-50 hover:text-emerald-700 transition">Send rescue teams</button>
+            <button onclick="execNaturalCmd('Give me a quick status update')" class="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-[11px] text-slate-600 dark:text-slate-300 hover:bg-slate-200 transition">Status update</button>
+          </div>
+          <form onsubmit="handleNaturalForm(event)" class="flex gap-2">
+            <input id="cmdInput" type="text" placeholder="Ask the team in plain English (e.g., 'Check pending calls' or 'Block Saidapet road')..." class="flex-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-sky-500/40" />
+            <button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 dark:bg-sky-600 text-white text-xs font-medium hover:opacity-90 transition">Send</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- ==================== TAB 4: SITUATION BRIEF & EXPORTS ==================== -->
+      <div id="panel-brief" class="hidden flex-1 overflow-y-auto p-4 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-semibold text-slate-900 dark:text-white">Live Situation Brief</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Automatically updates as rescues finish or roads change.</p>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <button onclick="copyBriefText()" class="px-2.5 py-1.5 rounded-xl text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition">Copy Brief</button>
+            <button onclick="window.print()" class="px-2.5 py-1.5 rounded-xl text-xs font-medium bg-sky-600 hover:bg-sky-700 text-white transition">Print Brief</button>
+          </div>
+        </div>
+
+        <!-- Human-Readable Narrative Brief Card -->
+        <article id="printableBrief" class="bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 space-y-3 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+          <!-- Dynamically populated by renderSituationBrief() -->
+        </article>
+
+        <!-- Data Downloads (GeoJSON & CSV) -->
+        <div class="bg-white dark:bg-slate-900/40 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 space-y-2.5">
+          <h3 class="text-xs font-semibold text-slate-900 dark:text-white">Download Structured Field Data</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Export georeferenced SOS coordinates, timestamps, verification results, and rescue status for GIS tools or spreadsheets.</p>
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button onclick="downloadData('geojson')" class="px-3.5 py-2 rounded-xl text-xs font-medium bg-emerald-600 hover:bg-emerald-700 text-white transition">
+              ⬇ Download GeoJSON
+            </button>
+            <button onclick="downloadData('csv')" class="px-3.5 py-2 rounded-xl text-xs font-medium bg-slate-900 dark:bg-slate-700 hover:opacity-90 text-white transition">
+              ⬇ Download CSV
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </section>
+  </main>
+  <footer class="px-4 pb-4 text-center text-[10px] text-slate-400">Cloud-Break V5 • Frontend demonstration • Connect validated data services and hardware before any real-world use.</footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
+
+  <!-- ==================== APPLICATION LOGIC ==================== -->
+  <script>
+    // =========================================================================
+    // 1. STATE & CHENNAI COASTAL BASIN DATA
+    // =========================================================================
+    const STATE = {
+      layers: { clouds: true, sar: true, roads: true, fov: true },
+      floodLevel: 70,
+      sosFilter: 'all',
+      commsMode: 'edge',
+      activeDrone: 'UAV-01',
+      inventory: { boats: 3, boatsMax: 3, amb: 3, ambMax: 3 },
+      mapTransform: { x: 0, y: 0, scale: 1 },
+      unreadNotifs: 0,
+      notifHistory: [],
+      uav: {
+        x: 385, y: 410, heading: 0.4,
+        alt: 90, pitch: 25, roll: 0, focal: 24,
+        mpe: 4.6,
+        target: null,
+        patrolAngle: 0,
+      },
+      extraSpots: [],
+      activeMissions: {},
+    };
+
+    // 14 Clearly Labeled Chennai Landmarks, Shelters & Hospitals
+    const NODES = {
+      N0:  { id: 'N0',  name: 'Guindy Relief Base',   x: 345, y: 295, lat: 13.0067, lon: 80.2206, type: 'base',     sarDepth: 0.4 },
+      N1:  { id: 'N1',  name: 'Anna Nagar (High Ground)', x: 245, y: 92, lat: 13.0850, lon: 80.2101, type: 'shelter', sarDepth: 0.0 },
+      N2:  { id: 'N2',  name: 'Egmore Relief Hub',    x: 515, y: 105, lat: 13.0732, lon: 80.2609, type: 'shelter',  sarDepth: 0.2 },
+      N3:  { id: 'N3',  name: 'Marina Coast',         x: 702, y: 165, lat: 13.0500, lon: 80.2824, type: 'landmark', sarDepth: 0.5 },
+      N4:  { id: 'N4',  name: 'Royapettah Hospital',  x: 625, y: 215, lat: 13.0540, lon: 80.2640, type: 'hospital', sarDepth: 0.2 },
+      N5:  { id: 'N5',  name: 'T. Nagar',             x: 410, y: 220, lat: 13.0418, lon: 80.2341, type: 'landmark', sarDepth: 1.0 },
+      N6:  { id: 'N6',  name: 'Mylapore',             x: 650, y: 295, lat: 13.0339, lon: 80.2676, type: 'landmark', sarDepth: 0.8 },
+      N7:  { id: 'N7',  name: 'Saidapet Bridge',      x: 445, y: 320, lat: 13.0213, lon: 80.2231, type: 'landmark', sarDepth: 1.5 },
+      N8:  { id: 'N8',  name: 'Kotturpuram',          x: 540, y: 335, lat: 13.0180, lon: 80.2420, type: 'landmark', sarDepth: 1.6 },
+      N9:  { id: 'N9',  name: 'Adyar Bridge',         x: 635, y: 350, lat: 13.0110, lon: 80.2565, type: 'landmark', sarDepth: 0.3 },
+      N10: { id: 'N10', name: 'Velachery',            x: 435, y: 435, lat: 12.9815, lon: 80.2180, type: 'landmark', sarDepth: 2.1 },
+      N11: { id: 'N11', name: 'Madipakkam',           x: 295, y: 478, lat: 12.9647, lon: 80.1961, type: 'landmark', sarDepth: 1.7 },
+      N12: { id: 'N12', name: 'Mudichur & Tambaram',  x: 155, y: 505, lat: 12.9249, lon: 80.1000, type: 'base',     sarDepth: 1.3 },
+      N13: { id: 'N13', name: 'Taramani Link',        x: 565, y: 455, lat: 12.9860, lon: 80.2430, type: 'shelter',  sarDepth: 0.6 },
+    };
+
+    // Interactive Road Network
+    let EDGES = [
+      { id: 'E1',  a: 'N1',  b: 'N2',  name: 'Poonamallee High Rd',  dist: 2.6, blocked: false },
+      { id: 'E2',  a: 'N1',  b: 'N5',  name: 'Inner Ring Rd North',  dist: 2.4, blocked: false },
+      { id: 'E3',  a: 'N2',  b: 'N3',  name: 'Kamarajar Salai',      dist: 2.2, blocked: false },
+      { id: 'E4',  a: 'N2',  b: 'N4',  name: 'Whites Road',          dist: 1.6, blocked: false },
+      { id: 'E5',  a: 'N3',  b: 'N4',  name: 'Lloyds Road',          dist: 1.3, blocked: false },
+      { id: 'E6',  a: 'N4',  b: 'N6',  name: 'Luz Church Road',      dist: 1.5, blocked: false },
+      { id: 'E7',  a: 'N2',  b: 'N5',  name: 'Anna Salai Central',   dist: 2.0, blocked: false },
+      { id: 'E8',  a: 'N5',  b: 'N0',  name: 'Mount Road South',     dist: 1.9, blocked: false },
+      { id: 'E9',  a: 'N5',  b: 'N7',  name: 'CIT Nagar Road',       dist: 1.5, blocked: false },
+      { id: 'E10', a: 'N0',  b: 'N7',  name: 'Maraimalai Bridge',    dist: 1.4, blocked: false },
+      { id: 'E11', a: 'N7',  b: 'N8',  name: 'Riverbank Road',       dist: 1.5, blocked: true  },
+      { id: 'E12', a: 'N8',  b: 'N9',  name: 'Adyar Bridge Approach',dist: 1.6, blocked: false },
+      { id: 'E13', a: 'N6',  b: 'N9',  name: 'Santhome High Road',   dist: 1.3, blocked: false },
+      { id: 'E14', a: 'N0',  b: 'N10', name: 'Velachery Main Road',  dist: 2.4, blocked: true  },
+      { id: 'E15', a: 'N8',  b: 'N13', name: 'Taramani Link Road',   dist: 2.1, blocked: false },
+      { id: 'E16', a: 'N13', b: 'N10', name: 'Velachery Bypass',     dist: 1.8, blocked: false },
+      { id: 'E17', a: 'N9',  b: 'N13', name: 'OMR North Corridor',   dist: 2.0, blocked: false },
+      { id: 'E18', a: 'N10', b: 'N11', name: 'Madipakkam High Road', dist: 2.1, blocked: false },
+      { id: 'E19', a: 'N0',  b: 'N11', name: 'Inner Ring Rd West',   dist: 3.0, blocked: false },
+      { id: 'E20', a: 'N11', b: 'N12', name: 'GST Bypass',           dist: 2.5, blocked: false },
+    ];
+
+    function fmtOffset(sec) {
+      return new Date(Date.now() + sec * 1000).toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit' });
+    }
+    function nowTime() {
+      return new Date().toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit' });
+    }
+    function nowFullTime() {
+      return new Date().toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour12: false });
+    }
+
+    // 6 Realistic, Empathetic Chennai Monsoon SOS Calls (Genuine + Viral Rumours)
+    let SOS_CALLS = [
+      {
+        id: 'Call #101', caller: 'Priya Venkatesh', channel: '112 Helpline',
+        place: 'Velachery', nodeId: 'N10',
+        message: 'Water has reached our first floor near Vijayanagar. My elderly parents are waiting on the terrace with a torch—could a boat please reach us?',
+        timestamp: fmtOffset(-540),
+        verifyStatus: 'VERIFIED', // PENDING | CHECKING | VERIFIED | RUMOUR
+        rescueStatus: 'NOT_RESCUED', // NOT_RESCUED | EN_ROUTE | RESCUED | NO_ACTION
+        rescuedAt: null, etaSec: null,
+        verdictReason: 'Confirmed by satellite radar (waist-deep water on Velachery Main Road) and our drone spotted two people waving on the rooftop.',
+        truthType: 'VERIFIED'
+      },
+      {
+        id: 'Call #102', caller: 'Senthil Kumar', channel: 'Mobile Call',
+        place: 'Saidapet Bridge', nodeId: 'N7',
+        message: 'Our family of four is stranded by the Saidapet bridge approach. Water is rising fast near the steps and we have two small children.',
+        timestamp: fmtOffset(-410),
+        verifyStatus: 'PENDING',
+        rescueStatus: 'NOT_RESCUED',
+        rescuedAt: null, etaSec: null,
+        verdictReason: null,
+        truthType: 'VERIFIED'
+      },
+      {
+        id: 'Call #103', caller: 'Forwarded Message', channel: 'WhatsApp Forward',
+        place: 'Adyar Bridge', nodeId: 'N9',
+        message: 'URGENT: Adyar Bridge just collapsed into the river!! Dozens of cars swept away, share with every rescue group immediately!!',
+        timestamp: fmtOffset(-320),
+        verifyStatus: 'PENDING',
+        rescueStatus: 'NOT_RESCUED',
+        rescuedAt: null, etaSec: null,
+        verdictReason: null,
+        truthType: 'RUMOUR'
+      },
+      {
+        id: 'Call #104', caller: 'Dr. Anitha Raj', channel: 'Clinic Hotline',
+        place: 'Mudichur & Tambaram', nodeId: 'N12',
+        message: 'Our neighborhood clinic in Mudichur is surrounded by knee-deep water and our backup generator is running low on fuel for 3 patients.',
+        timestamp: fmtOffset(-260),
+        verifyStatus: 'VERIFIED',
+        rescueStatus: 'NOT_RESCUED',
+        rescuedAt: null, etaSec: null,
+        verdictReason: 'Confirmed: Radar shows standing water around Mudichur and power grid telemetry shows a local outage.',
+        truthType: 'VERIFIED'
+      },
+      {
+        id: 'Call #105', caller: 'Commuter Bus Driver', channel: '112 Helpline',
+        place: 'Guindy Relief Base', nodeId: 'N0',
+        message: 'MTC commuter bus stalled in deep water near Guindy underpass with 14 office commuters safely seated inside.',
+        timestamp: fmtOffset(-660),
+        verifyStatus: 'VERIFIED',
+        rescueStatus: 'RESCUED',
+        rescuedAt: fmtOffset(-140), etaSec: null,
+        verdictReason: 'Confirmed by drone sweep. All 14 passengers were safely escorted to Guindy Relief Base.',
+        truthType: 'VERIFIED'
+      },
+      {
+        id: 'Call #106', caller: 'Unverified Post', channel: 'Social Media',
+        place: 'Anna Nagar (High Ground)', nodeId: 'N1',
+        message: '6 feet of floodwater inside Anna Nagar Tower Park right now! Send helicopters immediately!',
+        timestamp: fmtOffset(-180),
+        verifyStatus: 'PENDING',
+        rescueStatus: 'NOT_RESCUED',
+        rescuedAt: null, etaSec: null,
+        verdictReason: null,
+        truthType: 'RUMOUR'
+      }
+    ];
+
+    function escapeHTML(value) {
+      return String(value ?? '').replace(/[&<>\"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[ch]));
+    }
+
+    // =========================================================================
+    // 2. NOTIFICATIONS (TOAST STACK + BELL DRAWER)
+    // =========================================================================
+    function addNotification({ title, place, time, detail, rescueStatus, tone = 'sky' }) {
+      STATE.notifHistory.unshift({ title, place, time, detail, rescueStatus, tone });
+      if (document.getElementById('notifDrawer').classList.contains('hidden')) {
+        STATE.unreadNotifs++;
+        const badge = document.getElementById('notifBadge');
+        badge.textContent = STATE.unreadNotifs;
+        badge.classList.remove('hidden');
+      }
+      renderNotifDrawer();
+      showToast({ title, place, time, detail, rescueStatus, tone });
+    }
+
+    function statusBadgeHtml(rescueStatus) {
+      if (rescueStatus === 'RESCUED') return '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300">Rescued ✓</span>';
+      if (rescueStatus === 'EN_ROUTE') return '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sky-100 dark:bg-sky-500/20 text-sky-700 dark:text-sky-300">Team En Route</span>';
+      if (rescueStatus === 'NO_ACTION') return '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300">No Action Needed</span>';
+      return '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-rose-100 dark:bg-rose-500/20 text-rose-700 dark:text-rose-300">Not Rescued</span>';
+    }
+
+    function showToast({ title, place, time, detail, rescueStatus, tone }) {
+      const stack = document.getElementById('toastStack');
+      const accent = {
+        rose: 'border-l-4 border-l-rose-500',
+        emerald: 'border-l-4 border-l-emerald-500',
+        sky: 'border-l-4 border-l-sky-500',
+        amber: 'border-l-4 border-l-amber-500',
+        slate: 'border-l-4 border-l-slate-400',
+      }[tone] || 'border-l-4 border-l-sky-500';
+
+      const el = document.createElement('div');
+      el.className = `toast-enter pointer-events-auto bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-700 ${accent} rounded-xl p-3 shadow-lg text-xs`;
+      el.innerHTML = `
+        <div class="flex items-start justify-between gap-2">
+          <div class="font-semibold text-slate-900 dark:text-white">${escapeHTML(title)}</div>
+          <button onclick="this.parentElement.parentElement.remove()" class="text-slate-400 hover:text-slate-600">✕</button>
+        </div>
+        <div class="mt-1 text-[11px] text-slate-600 dark:text-slate-300 flex items-center gap-2">
+          <span>📍 ${escapeHTML(place)}</span>
+          <span class="text-slate-300">•</span>
+          <span class="font-mono">${escapeHTML(time)}</span>
+        </div>
+        <div class="mt-2 flex items-center justify-between gap-2">
+          <span class="text-[11px] text-slate-500 dark:text-slate-400 truncate">${escapeHTML(detail)}</span>
+          ${statusBadgeHtml(rescueStatus)}
+        </div>
+      `;
+      stack.prepend(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.3s';
+        setTimeout(() => el.remove(), 300);
+      }, 6000);
+    }
+
+    function renderNotifDrawer() {
+      const list = document.getElementById('notifDrawerList');
+      if (STATE.notifHistory.length === 0) {
+        list.innerHTML = `<div class="p-6 text-center text-xs text-slate-400">No recent alerts yet.</div>`;
+        return;
+      }
+      list.innerHTML = STATE.notifHistory.slice(0, 20).map(n => `
+        <div class="p-3 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold text-slate-900 dark:text-white">${escapeHTML(n.title)}</span>
+            ${statusBadgeHtml(n.rescueStatus)}
+          </div>
+          <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">📍 ${escapeHTML(n.place)} • <span class="font-mono">${escapeHTML(n.time)}</span></div>
+          <div class="text-[11px] text-slate-600 dark:text-slate-300 mt-1">${escapeHTML(n.detail)}</div>
+        </div>
+      `).join('');
+    }
+
+    function toggleNotifDrawer() {
+      const d = document.getElementById('notifDrawer');
+      d.classList.toggle('hidden');
+      if (!d.classList.contains('hidden')) {
+        STATE.unreadNotifs = 0;
+        document.getElementById('notifBadge').classList.add('hidden');
+      }
+    }
+    function clearNotifHistory() {
+      STATE.notifHistory = [];
+      renderNotifDrawer();
+    }
+
+    // =========================================================================
+    // 3. DIJKSTRA SHORTEST ACCESSIBLE ROUTE ENGINE
+    // =========================================================================
+    function findShortestPath(startId, endId) {
+      const dist = {}, prev = {};
+      const unvisited = new Set(Object.keys(NODES));
+      Object.keys(NODES).forEach(k => dist[k] = Infinity);
+      dist[startId] = 0;
+
+      while (unvisited.size > 0) {
+        let u = null;
+        unvisited.forEach(n => { if (u === null || dist[n] < dist[u]) u = n; });
+        if (u === null || dist[u] === Infinity) break;
+        unvisited.delete(u);
+        if (u === endId) break;
+
+        EDGES.forEach(e => {
+          if (e.blocked) return;
+          const v = e.a === u ? e.b : e.b === u ? e.a : null;
+          if (!v || !unvisited.has(v)) return;
+          const alt = dist[u] + e.dist;
+          if (alt < dist[v]) { dist[v] = alt; prev[v] = u; }
+        });
+      }
+
+      if (dist[endId] === Infinity) return { ok: false, nodes: [], distKm: null, amphibious: false, reason: 'No valid route through currently open roads.' };
+      const path = [];
+      let cur = endId;
+      while (cur) { path.unshift(cur); cur = prev[cur]; }
+      return { ok: true, nodes: path, distKm: Number(dist[endId].toFixed(1)), amphibious: false };
+    }
+
+    function findBestRoute(targetNodeId) {
+      const r1 = findShortestPath('N0', targetNodeId);
+      const r2 = findShortestPath('N12', targetNodeId);
+      if (r1.ok && (!r2.ok || r1.distKm <= r2.distKm)) return r1;
+      if (r2.ok) return r2;
+      return { ok: false, nodes: [], distKm: null, amphibious: false, reason: 'No accessible route from either relief base.' };
+    }
+
+    // =========================================================================
+    // 4. ILLUSTRATED EDITORIAL SVG MAP
+    // =========================================================================
+    function renderMapAll() {
+      renderSARLayer();
+      renderRoadsLayer();
+      renderFacilitiesLayer();
+      renderSOSLayer();
+      renderRoutesAndUnits();
+      renderUavFOV();
+      applyLayerVisibility();
+    }
+
+    function renderSARLayer() {
+      const g = document.getElementById('svgLayerSAR');
+      const s = STATE.floodLevel / 100;
+      if (s <= 0.05) { g.innerHTML = ''; return; }
+      const zones = [
+        { cx: 435, cy: 440, rx: 38 + 82 * s, ry: 24 + 50 * s },
+        { cx: 445, cy: 325, rx: 28 + 52 * s, ry: 18 + 30 * s },
+        { cx: 295, cy: 480, rx: 25 + 56 * s, ry: 18 + 32 * s },
+        { cx: 165, cy: 505, rx: 24 + 48 * s, ry: 16 + 28 * s },
+      ];
+      g.innerHTML = zones.map(z => `
+        <ellipse cx="${z.cx}" cy="${z.cy}" rx="${z.rx}" ry="${z.ry}" fill="url(#sarFloodGrad)" stroke="#0284c7" stroke-opacity="0.45" stroke-width="1.5" stroke-dasharray="5 3" />
+      `).join('');
+    }
+
+    function renderRoadsLayer() {
+      const g = document.getElementById('svgLayerRoads');
+      g.innerHTML = EDGES.map(e => {
+        const n1 = NODES[e.a], n2 = NODES[e.b];
+        const color = e.blocked ? '#e11d48' : '#059669';
+        const dash = e.blocked ? 'stroke-dasharray="6 5"' : '';
+        return `
+          <g class="cursor-pointer" onclick="toggleRoadBlock('${e.id}')">
+            <line x1="${n1.x}" y1="${n1.y}" x2="${n2.x}" y2="${n2.y}" stroke="transparent" stroke-width="14" />
+            <line x1="${n1.x}" y1="${n1.y}" x2="${n2.x}" y2="${n2.y}" stroke="${color}" stroke-width="${e.blocked ? 3.5 : 2.8}" stroke-opacity="0.82" ${dash} stroke-linecap="round" />
+            <title>${e.name} — ${e.blocked ? 'Flooded / Blocked' : 'Open'} (Click to toggle)</title>
+          </g>
+        `;
+      }).join('');
+    }
+
+    function toggleRoadBlock(edgeId) {
+      const e = EDGES.find(x => x.id === edgeId);
+      if (!e) return;
+      e.blocked = !e.blocked;
+      Object.values(STATE.activeMissions).forEach(m => {
+        if (!m.targetNodeId || !m.originNodeId) return;
+        const revised = findShortestPath(m.originNodeId, m.targetNodeId);
+        if (revised.ok && revised.nodes.length > 1) { m.routeNodes = revised.nodes; m.progress = 0; m.routeBlocked = false; }
+        else { m.routeNodes = []; m.progress = 0; m.routeBlocked = true; }
+      });
+      renderRoadsLayer();
+      renderRoutesAndUnits();
+      renderSituationBrief();
+      addTeamMessage('Route Planner', e.blocked
+        ? `${e.name} is now marked flooded and closed. I've updated our rescue routes to steer teams around it.`
+        : `Good news—${e.name} is clear again and back on our active rescue routes.`);
+      addNotification({
+        title: e.blocked ? `Road Closed: ${e.name}` : `Road Reopened: ${e.name}`,
+        place: `${NODES[e.a].name} to ${NODES[e.b].name}`,
+        time: nowTime(),
+        detail: e.blocked ? 'Rescue routes automatically rerouted' : 'Shorter access corridor restored',
+        rescueStatus: e.blocked ? 'EN_ROUTE' : 'RESCUED',
+        tone: e.blocked ? 'amber' : 'emerald'
+      });
+    }
+
+    function renderFacilitiesLayer() {
+      const g = document.getElementById('svgLayerFacilities');
+      const icons = { base: '🏢', hospital: '🏥', shelter: '⛺' };
+      g.innerHTML = Object.values(NODES).map(n => {
+        const icon = icons[n.type];
+        return `
+          <g>
+            <circle cx="${n.x}" cy="${n.y}" r="${icon ? 10 : 4}" fill="${icon ? '#ffffff' : '#64748b'}" stroke="${icon ? '#0284c7' : '#ffffff'}" stroke-width="1.8" />
+            ${icon ? `<text x="${n.x}" y="${n.y + 4}" text-anchor="middle" font-size="11">${icon}</text>` : ''}
+            <text x="${n.x}" y="${n.y + (icon ? 22 : 16)}" text-anchor="middle" class="map-label" font-family="Inter" font-size="10" font-weight="600">${n.name}</text>
+          </g>
+        `;
+      }).join('');
+    }
+
+    function renderSOSLayer() {
+      const g = document.getElementById('svgLayerSOS');
+      g.innerHTML = SOS_CALLS.map((s, idx) => {
+        const n = NODES[s.nodeId];
+        const x = n.x + ((idx % 2) === 0 ? -10 : 10);
+        const y = n.y - 16;
+
+        let color = '#e11d48'; // Needs rescue
+        let pulse = true;
+        if (s.verifyStatus === 'PENDING' || s.verifyStatus === 'CHECKING') color = '#d97706';
+        else if (s.verifyStatus === 'RUMOUR') { color = '#94a3b8'; pulse = false; }
+        else if (s.rescueStatus === 'EN_ROUTE') color = '#0284c7';
+        else if (s.rescueStatus === 'RESCUED') { color = '#059669'; pulse = false; }
+
+        return `
+          <g class="cursor-pointer" onclick="focusSOS('${s.id}')">
+            ${pulse ? `<circle cx="${x}" cy="${y}" r="8" fill="${color}" class="sos-pulse-ring" />` : ''}
+            <circle cx="${x}" cy="${y}" r="7" fill="${color}" stroke="#ffffff" stroke-width="2" />
+            <title>${s.id} • ${s.place} (${s.caller})</title>
+          </g>
+        `;
+      }).join('');
+    }
+
+    function renderRoutesAndUnits() {
+      const rGroup = document.getElementById('svgLayerRoutes');
+      const uGroup = document.getElementById('svgLayerUnits');
+      let rHtml = '', uHtml = '';
+
+      Object.values(STATE.activeMissions).forEach(m => {
+        if (!m.routeNodes || m.routeNodes.length < 2 || m.routeBlocked) return;
+        const pts = m.routeNodes.map(id => `${NODES[id].x},${NODES[id].y}`).join(' ');
+        rHtml += `<polyline points="${pts}" fill="none" stroke="#0284c7" stroke-width="3.5" class="route-dash" stroke-linecap="round" stroke-linejoin="round" />`;
+        const pos = interpNodes(m.routeNodes, m.progress);
+        uHtml += `
+          <g transform="translate(${pos.x}, ${pos.y})">
+            <circle r="12" fill="#ffffff" stroke="#0284c7" stroke-width="2" />
+            <text y="4" text-anchor="middle" font-size="13">${m.amphibious ? '🚤' : '🚑'}</text>
+          </g>
+        `;
+      });
+
+      rGroup.innerHTML = rHtml;
+      uGroup.innerHTML = uHtml;
+    }
+
+    function interpNodes(nodeIds, t) {
+      if (nodeIds.length < 2) return NODES[nodeIds[0]];
+      const segs = nodeIds.length - 1;
+      const scaled = Math.min(segs - 0.0001, t * segs);
+      const i = Math.floor(scaled), f = scaled - i;
+      const a = NODES[nodeIds[i]], b = NODES[nodeIds[i + 1]];
+      return { x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f };
+    }
+
+    // =========================================================================
+    // 5. LIVE UAV CAMERA FOV FOOTPRINT & 10m ACCURACY LAB
+    // =========================================================================
+    function syncQuickPitch(val) {
+      document.getElementById('slPitch').value = val;
+      document.getElementById('quickPitchVal').textContent = `${val}°`;
+      updateUavTelemetry();
+    }
+
+    function updateUavTelemetry() {
+      const alt = parseFloat(document.getElementById('slAlt').value);
+      const pitch = parseFloat(document.getElementById('slPitch').value);
+      const roll = parseFloat(document.getElementById('slRoll').value);
+      const focal = parseFloat(document.getElementById('slFocal').value);
+
+      STATE.uav.alt = alt; STATE.uav.pitch = pitch; STATE.uav.roll = roll; STATE.uav.focal = focal;
+      document.getElementById('valAlt').textContent = `${alt}m`;
+      document.getElementById('valPitch').textContent = `${pitch}°`;
+      document.getElementById('quickPitch').value = pitch;
+      document.getElementById('quickPitchVal').textContent = `${pitch}°`;
+      document.getElementById('valRoll').textContent = `${roll}°`;
+      document.getElementById('valFocal').textContent = `${focal}mm`;
+
+      // Real Pinhole Camera Ray-Plane Obliquity Error Estimate
+      const pitchRad = (pitch * Math.PI) / 180;
+      const rollRad = (Math.abs(roll) * Math.PI) / 180;
+      const obliquity = 1 / Math.max(0.32, Math.cos(pitchRad) * Math.cos(rollRad));
+      const mpe = Number((2.0 * (alt / 90) * Math.pow(obliquity, 1.45) * (24 / focal) + 1.4).toFixed(1));
+      STATE.uav.mpe = mpe;
+
+      const pass = mpe <= 10.0;
+      const pill = document.getElementById('labMpePill');
+      pill.textContent = pass ? `${mpe}m • On target` : `${mpe}m • Too wide`;
+      pill.className = pass
+        ? 'px-2.5 py-1 rounded-full font-mono text-xs font-semibold bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 shrink-0'
+        : 'px-2.5 py-1 rounded-full font-mono text-xs font-semibold bg-rose-100 dark:bg-rose-500/20 text-rose-700 dark:text-rose-300 shrink-0';
+
+      const mapBadge = document.getElementById('mapFovBadge');
+      mapBadge.textContent = pass ? `${mpe}m (On target)` : `${mpe}m (Needs flatter angle)`;
+      mapBadge.className = pass
+        ? 'px-2 py-0.5 rounded-full font-mono text-[11px] font-medium bg-emerald-50 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300'
+        : 'px-2 py-0.5 rounded-full font-mono text-[11px] font-medium bg-rose-50 dark:bg-rose-500/20 text-rose-700 dark:text-rose-300';
+
+      const warn = document.getElementById('mpePlainWarning');
+      if (pass) {
+        warn.textContent = 'Camera angle is steady. Coordinates are accurate enough to guide rescue teams straight to the rooftop.';
+        warn.className = 'text-xs text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-500/10 rounded-xl px-3 py-2';
+      } else {
+        warn.textContent = `Heads up: The camera tilt or altitude is stretching the ground view past our 10-metre goal (${mpe}m). Try lowering pitch or altitude.`;
+        warn.className = 'text-xs text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-500/10 rounded-xl px-3 py-2';
+      }
+
+      drawBullseye(mpe);
+      renderUavFOV();
+      renderSituationBrief();
+    }
+
+    function renderUavFOV() {
+      const g = document.getElementById('svgLayerFOV');
+      const u = STATE.uav;
+      const pass = u.mpe <= 10.0;
+      const stroke = pass ? '#059669' : '#e11d48';
+      const fill = pass ? 'rgba(16, 185, 129, 0.16)' : 'rgba(244, 63, 94, 0.18)';
+
+      const scale = (u.alt / 90) * (24 / u.focal);
+      const nearDist = 18 + u.pitch * 1.3;
+      const farDist = nearDist + 52 * scale + u.pitch * 1.5;
+      const nearHalfW = 24 * scale;
+      const farHalfW = (40 + u.pitch * 0.72) * scale;
+      const rollShift = u.roll * 1.3;
+
+      const cosH = Math.cos(u.heading), sinH = Math.sin(u.heading);
+      const toWorld = (fwd, right) => ({
+        x: u.x + fwd * cosH - right * sinH,
+        y: u.y + fwd * sinH + right * cosH
+      });
+
+      const p1 = toWorld(nearDist, -nearHalfW + rollShift);
+      const p2 = toWorld(nearDist,  nearHalfW + rollShift);
+      const p3 = toWorld(farDist,   farHalfW + rollShift * 1.35);
+      const p4 = toWorld(farDist,  -farHalfW + rollShift * 1.35);
+      const pc = toWorld((nearDist + farDist) / 2, rollShift * 1.15);
+
+      g.innerHTML = `
+        <line x1="${u.x}" y1="${u.y}" x2="${p1.x}" y2="${p1.y}" stroke="${stroke}" stroke-width="1" stroke-opacity="0.45" stroke-dasharray="3 3" />
+        <line x1="${u.x}" y1="${u.y}" x2="${p2.x}" y2="${p2.y}" stroke="${stroke}" stroke-width="1" stroke-opacity="0.45" stroke-dasharray="3 3" />
+        <line x1="${u.x}" y1="${u.y}" x2="${p3.x}" y2="${p3.y}" stroke="${stroke}" stroke-width="1" stroke-opacity="0.45" stroke-dasharray="3 3" />
+        <line x1="${u.x}" y1="${u.y}" x2="${p4.x}" y2="${p4.y}" stroke="${stroke}" stroke-width="1" stroke-opacity="0.45" stroke-dasharray="3 3" />
+        <polygon points="${p1.x},${p1.y} ${p2.x},${p2.y} ${p3.x},${p3.y} ${p4.x},${p4.y}" fill="${fill}" stroke="${stroke}" stroke-width="2" />
+        <circle cx="${pc.x}" cy="${pc.y}" r="3.5" fill="${stroke}" />
+        ${!pass ? `<text x="${pc.x}" y="${pc.y - 10}" text-anchor="middle" fill="#e11d48" font-family="Inter" font-size="10" font-weight="700">Accuracy > 10m</text>` : ''}
+        <g transform="translate(${u.x}, ${u.y}) rotate(${(u.heading * 180 / Math.PI) + 90})">
+          <circle r="11" fill="#ffffff" stroke="#4f46e5" stroke-width="2" />
+          <path d="M-4,-4 L4,4 M4,-4 L-4,4" stroke="#4f46e5" stroke-width="2" />
+        </g>
+      `;
+    }
+
+    function drawBullseye(mpe) {
+      const c = document.getElementById('bullseyeCanvas');
+      if (!c) return;
+      const ctx = c.getContext('2d');
+      const w = c.width, h = c.height, cx = w / 2, cy = h / 2;
+      ctx.clearRect(0, 0, w, h);
+
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+      ctx.beginPath(); ctx.moveTo(cx, 8); ctx.lineTo(cx, h - 8); ctx.moveTo(8, cy); ctx.lineTo(w - 8, cy); ctx.stroke();
+
+      ctx.strokeStyle = '#059669';
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath(); ctx.arc(cx, cy, 42, 0, Math.PI * 2); ctx.stroke();
+      ctx.setLineDash([]);
+
+      const pts = [[0.7, -0.5], [-0.6, 0.8], [0.85, 0.25], [-0.45, -0.7], [0.2, 0.85], [-0.75, -0.2]];
+      pts.forEach(([sx, sy]) => {
+        const px = Math.max(8, Math.min(w - 8, cx + sx * mpe * 4.0));
+        const py = Math.max(8, Math.min(h - 8, cy + sy * mpe * 4.0));
+        ctx.fillStyle = mpe <= 10 ? '#0284c7' : '#e11d48';
+        ctx.beginPath(); ctx.arc(px, py, 3.5, 0, Math.PI * 2); ctx.fill();
+      });
+    }
+
+    function startUavFlightLoop() {
+      function tick() {
+        const u = STATE.uav;
+        if (u.target) {
+          const dx = u.target.x - u.x, dy = u.target.y - u.y, d = Math.hypot(dx, dy);
+          if (d > 6) { u.heading = Math.atan2(dy, dx); u.x += (dx / d) * 1.7; u.y += (dy / d) * 1.7; }
+          else { u.heading += 0.012; }
+        } else {
+          u.patrolAngle += 0.007;
+          const nx = 440 + Math.cos(u.patrolAngle) * 165;
+          const ny = 335 + Math.sin(u.patrolAngle * 1.15) * 110;
+          u.heading = Math.atan2(ny - u.y, nx - u.x);
+          u.x = nx; u.y = ny;
+        }
+        if (STATE.layers.fov) renderUavFOV();
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    }
+
+    function taskUavToNode(nodeId, label) {
+      const n = NODES[nodeId];
+      if (!n) return;
+      STATE.uav.target = { x: n.x, y: n.y, label: label || n.name };
+      document.getElementById('uavFeedLabel').textContent = `${STATE.activeDrone} • Flying over ${label || n.name}`;
+      addTeamMessage('Drone Spotter', `Heading over to ${n.name} now to get a clear visual check from the air.`);
+    }
+
+    // =========================================================================
+    // 6. SOS CALLS, 3-STEP RUMOUR VERIFICATION & RESCUE DISPATCH
+    // =========================================================================
+    function renderSOSList() {
+      const container = document.getElementById('sosList');
+      const filtered = SOS_CALLS.filter(s => {
+        if (STATE.sosFilter === 'needs_rescue') return (s.rescueStatus === 'NOT_RESCUED' || s.rescueStatus === 'EN_ROUTE') && s.verifyStatus !== 'RUMOUR';
+        if (STATE.sosFilter === 'rescued') return s.rescueStatus === 'RESCUED';
+        if (STATE.sosFilter === 'rumour') return s.verifyStatus === 'RUMOUR';
+        return true;
+      });
+
+      const waiting = SOS_CALLS.filter(s => (s.rescueStatus === 'NOT_RESCUED' || s.rescueStatus === 'EN_ROUTE') && s.verifyStatus !== 'RUMOUR').length;
+      const rescued = SOS_CALLS.filter(s => s.rescueStatus === 'RESCUED').length;
+      document.getElementById('topStatusSummary').textContent = `Chennai Basin • ${rescued} Rescued • ${waiting} Awaiting Help`;
+      document.getElementById('invBoats').textContent = `${STATE.inventory.boats} of ${STATE.inventory.boatsMax} ready`;
+      document.getElementById('invAmb').textContent = `${STATE.inventory.amb} of ${STATE.inventory.ambMax} ready`;
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="text-center py-10 text-xs text-slate-400">No calls in this category right now.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(s => {
+        const vBadge = {
+          PENDING:  '<span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300">Needs Fact-Check</span>',
+          CHECKING: '<span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-indigo-100 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 animate-pulse">Checking Radar & Drone...</span>',
+          VERIFIED: '<span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300">Verified</span>',
+          RUMOUR:   '<span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300">Rumour Cleared</span>',
+        }[s.verifyStatus];
+
+        const rBadge = statusBadgeHtml(s.rescueStatus);
+        const isRumour = s.verifyStatus === 'RUMOUR';
+
+        return `
+          <div id="card-${s.id.replace(/\s+/g, '')}" class="p-3.5 rounded-2xl border ${s.rescueStatus === 'RESCUED' ? 'border-emerald-200 dark:border-emerald-800/60 bg-emerald-50/30 dark:bg-emerald-950/10' : isRumour ? 'border-slate-200 dark:border-slate-800 opacity-75 bg-slate-50/50 dark:bg-slate-900/30' : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40'} space-y-2.5 transition">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="text-xs font-semibold text-slate-900 dark:text-white">${s.place} <span class="font-normal text-slate-500">• ${s.caller}</span></div>
+                <div class="text-[11px] text-slate-400 font-mono mt-0.5">${s.id} • ${s.timestamp} IST • ${s.channel}</div>
+              </div>
+              <div class="flex flex-wrap justify-end gap-1">${vBadge} ${rBadge}</div>
+            </div>
+
+            <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">"${s.message}"</p>
+
+            ${s.verdictReason ? `
+              <div class="text-xs p-2.5 rounded-xl ${isRumour ? 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300' : 'bg-sky-50 dark:bg-sky-950/30 text-sky-900 dark:text-sky-200'}">
+                <strong>Fact-Checker note:</strong> ${s.verdictReason}
+              </div>
+            ` : ''}
+
+            <div class="flex flex-wrap items-center gap-2 pt-0.5">
+              ${s.verifyStatus === 'PENDING' ? `
+                <button onclick="verifyCall('${s.id}')" class="px-3 py-1.5 rounded-xl text-xs font-medium bg-amber-500 hover:bg-amber-600 text-white transition">Verify Call</button>
+              ` : ''}
+              ${s.verifyStatus === 'VERIFIED' && s.rescueStatus === 'NOT_RESCUED' ? `
+                <button onclick="dispatchRescue('${s.id}')" class="px-3 py-1.5 rounded-xl text-xs font-medium bg-emerald-600 hover:bg-emerald-700 text-white transition">Send Rescue Team</button>
+              ` : ''}
+              <button onclick="taskUavToNode('${s.nodeId}', '${s.place}')" class="px-2.5 py-1.5 rounded-xl text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition">Send Drone</button>
+              ${!isRumour && s.rescueStatus !== 'EN_ROUTE' ? `
+                <button onclick="toggleManualRescued('${s.id}')" class="text-xs font-medium text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 ml-auto">
+                  ${s.rescueStatus === 'RESCUED' ? 'Reopen Call' : 'Mark Rescued ✓'}
+                </button>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function setSosFilter(f) {
+      STATE.sosFilter = f;
+      ['all', 'needs_rescue', 'rescued', 'rumour'].forEach(id => {
+        const b = document.getElementById(`flt-${id}`);
+        b.className = id === f
+          ? 'px-2.5 py-1 rounded-full text-xs font-medium bg-slate-900 dark:bg-white text-white dark:text-slate-900'
+          : 'px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300';
+      });
+      renderSOSList();
+    }
+
+    function focusSOS(sosId) {
+      switchTab('sos');
+      setSosFilter('all');
+      const s = SOS_CALLS.find(x => x.id === sosId);
+      if (!s) return;
+      taskUavToNode(s.nodeId, s.place);
+      const el = document.getElementById(`card-${s.id.replace(/\s+/g, '')}`);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        el.classList.add('ring-2', 'ring-sky-500');
+        setTimeout(() => el.classList.remove('ring-2', 'ring-sky-500'), 1400);
+      }
+    }
+
+    function verifyCall(sosId) {
+      const s = SOS_CALLS.find(x => x.id === sosId);
+      if (!s || s.verifyStatus !== 'PENDING') return;
+
+      s.verifyStatus = 'CHECKING';
+      renderSOSList();
+      renderSOSLayer();
+
+      setTimeout(() => {
+        const node = NODES[s.nodeId];
+        if (s.truthType === 'RUMOUR') {
+          s.verifyStatus = 'RUMOUR';
+          s.rescueStatus = 'NO_ACTION';
+          s.verdictReason = `Cleared as a rumour. Our satellite radar shows ${node.sarDepth}m of water at ${s.place}, and our drone sweep confirms the area is safe and dry. No rescue team needed.`;
+          addTeamMessage('Fact-Checker', `I checked the ${s.place} alert against satellite radar and our drone camera—it's a false rumour, so I cleared it to keep our boats free for real emergencies.`);
+          addNotification({ title: `Rumour Cleared (${s.id})`, place: s.place, time: nowTime(), detail: 'Confirmed dry on radar & drone', rescueStatus: 'NO_ACTION', tone: 'slate' });
+        } else {
+          s.verifyStatus = 'VERIFIED';
+          s.verdictReason = `Confirmed genuine. Satellite radar shows ${node.sarDepth}m floodwater at ${s.place}, matching ${s.caller}'s report. Ready for rescue dispatch.`;
+          addTeamMessage('Fact-Checker', `Verified ${s.caller}'s call from ${s.place}. Radar confirms ${node.sarDepth}m of standing water—handing over to the Rescue Coordinator.`);
+          addNotification({ title: `Verified Emergency (${s.id})`, place: s.place, time: nowTime(), detail: 'Confirmed on radar — ready for rescue', rescueStatus: 'NOT_RESCUED', tone: 'rose' });
+        }
+        renderSOSList();
+        renderSOSLayer();
+        renderSituationBrief();
+      }, 900);
+    }
+
+    function verifyAllPendingSOS() {
+      const pending = SOS_CALLS.filter(s => s.verifyStatus === 'PENDING');
+      if (pending.length === 0) return;
+      pending.forEach((s, i) => setTimeout(() => verifyCall(s.id), i * 350));
+    }
+
+    function dispatchRescue(sosId) {
+      const s = SOS_CALLS.find(x => x.id === sosId);
+      if (!s || s.rescueStatus !== 'NOT_RESCUED') return;
+
+      const route = findBestRoute(s.nodeId);
+      if (!route.ok || route.nodes.length < 2) {
+        addNotification({ title: 'No Verified Accessible Route', place: s.place, time: nowTime(), detail: 'Mission held. An operator must review access and arrange an alternate safe plan.', rescueStatus: 'NOT_RESCUED', tone: 'amber' });
+        return;
+      }
+      const useBoat = route.amphibious || NODES[s.nodeId].sarDepth >= 1.4;
+
+      if (useBoat && STATE.inventory.boats <= 0) {
+        addNotification({ title: 'All Rescue Boats Busy', place: s.place, time: nowTime(), detail: 'Will dispatch as soon as a boat returns', rescueStatus: 'NOT_RESCUED', tone: 'amber' });
+        return;
+      }
+      if (!useBoat && STATE.inventory.amb <= 0) {
+        addNotification({ title: 'All Ambulances Busy', place: s.place, time: nowTime(), detail: 'Will dispatch as soon as a team returns', rescueStatus: 'NOT_RESCUED', tone: 'amber' });
+        return;
+      }
+
+      if (useBoat) STATE.inventory.boats--; else STATE.inventory.amb--;
+      s.rescueStatus = 'EN_ROUTE';
+      const mission = { routeNodes: route.nodes, originNodeId: route.nodes[0], targetNodeId: s.nodeId, progress: 0, amphibious: useBoat, routeBlocked: false };
+      STATE.activeMissions[sosId] = mission;
+
+      const unitName = useBoat ? 'Rescue Boat' : '4x4 Ambulance';
+      const pathNames = route.nodes.map(id => NODES[id].name).join(' → ');
+      addTeamMessage('Rescue Coord', `Sent a ${unitName} to help ${s.caller} in ${s.place}, traveling via ${pathNames}.`);
+      addNotification({ title: `${unitName} On The Way`, place: s.place, time: nowTime(), detail: `Heading to ${s.caller}`, rescueStatus: 'EN_ROUTE', tone: 'sky' });
+
+      renderSOSList();
+      renderSOSLayer();
+      renderRoutesAndUnits();
+      renderSituationBrief();
+
+      const timer = setInterval(() => {
+        if (mission.routeBlocked) return;
+        mission.progress += 0.045;
+        renderRoutesAndUnits();
+        if (mission.progress >= 1) {
+          clearInterval(timer);
+          delete STATE.activeMissions[sosId];
+          if (useBoat) STATE.inventory.boats++; else STATE.inventory.amb++;
+          s.rescueStatus = 'RESCUED';
+          s.rescuedAt = nowTime();
+
+          addTeamMessage('Rescue Coord', `Wonderful news—our ${unitName} reached ${s.place} and safely rescued ${s.caller} at ${s.rescuedAt}.`);
+          addNotification({ title: `Rescue Complete (${s.id})`, place: s.place, time: s.rescuedAt, detail: `${s.caller} is now safe`, rescueStatus: 'RESCUED', tone: 'emerald' });
+          renderSOSList();
+          renderSOSLayer();
+          renderRoutesAndUnits();
+          renderSituationBrief();
+        }
+      }, 260);
+    }
+
+    function toggleManualRescued(sosId) {
+      const s = SOS_CALLS.find(x => x.id === sosId);
+      if (!s) return;
+      if (s.rescueStatus === 'RESCUED') {
+        s.rescueStatus = 'NOT_RESCUED'; s.rescuedAt = null;
+      } else {
+        s.rescueStatus = 'RESCUED'; s.rescuedAt = nowTime();
+        addNotification({ title: `Marked Rescued (${s.id})`, place: s.place, time: s.rescuedAt, detail: `${s.caller} confirmed safe`, rescueStatus: 'RESCUED', tone: 'emerald' });
+      }
+      renderSOSList();
+      renderSOSLayer();
+      renderSituationBrief();
+    }
+
+    function simulateIncomingSOS() {
+      const samples = [
+        { place: 'Kotturpuram', nodeId: 'N8', caller: 'Arun Prakash', channel: '112 Helpline', message: 'Water is rising near Kotturpuram housing blocks. Four of us are waiting on the first-floor balcony.', truthType: 'VERIFIED' },
+        { place: 'Madipakkam', nodeId: 'N11', caller: 'Deepa Sundar', channel: 'Mobile Call', message: 'Power has been out since morning and waist-deep water is blocking our street in Madipakkam.', truthType: 'VERIFIED' },
+        { place: 'Anna Nagar (High Ground)', nodeId: 'N1', caller: 'Forwarded Post', channel: 'WhatsApp Forward', message: 'BREAKING: Entire Anna Nagar West submerged under 8ft of water, send boats right now!!', truthType: 'RUMOUR' },
+        { place: 'T. Nagar', nodeId: 'N5', caller: 'Meenakshi Ammal', channel: '112 Helpline', message: 'Senior citizen couple stuck on the ground floor near Usman Road with water coming through the door.', truthType: 'VERIFIED' },
+      ];
+      const tpl = samples[Math.floor(Math.random() * samples.length)];
+      const newId = `Call #${101 + SOS_CALLS.length}`;
+      const ts = nowTime();
+
+      SOS_CALLS.unshift({
+        id: newId, caller: tpl.caller, channel: tpl.channel,
+        place: tpl.place, nodeId: tpl.nodeId, message: tpl.message,
+        timestamp: ts, verifyStatus: 'PENDING', rescueStatus: 'NOT_RESCUED',
+        rescuedAt: null, etaSec: null, verdictReason: null, truthType: tpl.truthType
+      });
+
+      renderSOSList();
+      renderSOSLayer();
+      renderSituationBrief();
+      addNotification({ title: `New Distress Call (${newId})`, place: tpl.place, time: ts, detail: `${tpl.caller} via ${tpl.channel}`, rescueStatus: 'NOT_RESCUED', tone: 'rose' });
+    }
+
+    // =========================================================================
+    // 7. ANNOTATED DRONE VIDEO CANVAS
+    // =========================================================================
+    function selectDrone(name) {
+      STATE.activeDrone = name;
+      ['UAV-01', 'UAV-02', 'UAV-03'].forEach(d => {
+        document.getElementById(`uavBtn-${d}`).className = d === name
+          ? 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-sky-600 text-white'
+          : 'px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300';
+      });
+      const sectors = { 'UAV-01': 'Velachery Aerial Sweep', 'UAV-02': 'Saidapet Riverbank', 'UAV-03': 'Mudichur & Tambaram' };
+      document.getElementById('uavFeedLabel').textContent = `${name} • ${sectors[name]}`;
+    }
+
+    function spotNewTarget() {
+      const labels = ['Person on Roof', 'Stranded Car', 'Flooded Clinic'];
+      STATE.extraSpots.push({
+        x: 90 + Math.random() * 420,
+        y: 60 + Math.random() * 220,
+        bw: 48, bh: 40,
+        cls: labels[Math.floor(Math.random() * labels.length)]
+      });
+      addTeamMessage('Drone Spotter', `Spotted a new target on the ${STATE.activeDrone} camera feed and pinned its coordinates.`);
+    }
+
+    function setCommsMode(mode) {
+      STATE.commsMode = mode;
+      const isEdge = mode === 'edge';
+      document.getElementById('btnCommsEdge').className = isEdge ? 'px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-600 text-white' : 'px-2.5 py-1 rounded-md text-xs font-medium text-slate-500';
+      document.getElementById('btnCommsCloud').className = !isEdge ? 'px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-500 text-white' : 'px-2.5 py-1 rounded-md text-xs font-medium text-slate-500';
+      document.getElementById('uavEdgeHud').textContent = isEdge ? 'SIMULATION • Edge mode label only' : 'SIMULATION • Cloud mode label only';
+      document.getElementById('commsDesc').textContent = isEdge
+        ? 'Running onboard the drone so it works even if cell towers fail.'
+        : 'Demonstration only: no cloud video stream is connected.';
+    }
+
+    function startUavCanvasLoop() {
+      const c = document.getElementById('uavCanvas');
+      const ctx = c.getContext('2d');
+      let t = 0;
+
+      function frame() {
+        t += STATE.commsMode === 'edge' ? 1 : 0.35;
+        const w = 640, h = 360;
+        if (c.width !== w) { c.width = w; c.height = h; }
+
+        ctx.fillStyle = '#0f2942';
+        ctx.fillRect(0, 0, w, h);
+
+        // Gentle water ripples
+        ctx.strokeStyle = 'rgba(125, 211, 252, 0.16)';
+        ctx.lineWidth = 2;
+        for (let i = 0; i < 11; i++) {
+          const y = i * 34 + (t * 0.5) % 34;
+          ctx.beginPath();
+          for (let x = 0; x <= w; x += 32) ctx.lineTo(x, y + Math.sin((x + t * 1.8) * 0.025 + i) * 3);
+          ctx.stroke();
+        }
+
+        // Rooftops
+        ctx.fillStyle = '#334155';
+        ctx.fillRect(75, 55, 165, 98);
+        ctx.fillRect(365, 48, 190, 108);
+        ctx.fillRect(145, 225, 220, 92);
+
+        const boxes = [
+          { x: 118, y: 82, bw: 36, bh: 44, cls: 'DEMO REGION: Person-sized', col: '#f43f5e' },
+          { x: 405, y: 76, bw: 112, bh: 62, cls: 'DEMO REGION: Rooftop', col: '#f59e0b' },
+          { x: 460, y: 218, bw: 72, bh: 38, cls: 'DEMO REGION: Vehicle-sized', col: '#38bdf8' },
+          ...STATE.extraSpots.map(s => ({ ...s, col: '#10b981' }))
+        ];
+
+        boxes.forEach((b, i) => {
+          const jx = Math.sin(t * 0.06 + i) * 1.2;
+          const jy = Math.cos(t * 0.06 + i) * 1.2;
+          ctx.strokeStyle = b.col;
+          ctx.lineWidth = 2;
+          ctx.strokeRect(b.x + jx, b.y + jy, b.bw, b.bh);
+          ctx.fillStyle = b.col;
+          ctx.font = '600 11px Inter';
+          const tw = ctx.measureText(b.cls).width + 10;
+          ctx.fillRect(b.x + jx, b.y + jy - 18, tw, 17);
+          ctx.fillStyle = '#ffffff';
+          ctx.fillText(b.cls, b.x + jx + 5, b.y + jy - 6);
+        });
+
+        requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    }
+
+    // =========================================================================
+    // 8. HUMANIZED 6-AGENT TEAM & NATURAL COMMAND INPUT
+    // =========================================================================
+    function addTeamMessage(role, text) {
+      const feed = document.getElementById('teamFeed');
+      const el = document.createElement('div');
+      el.className = 'bg-white dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/70 rounded-xl p-2.5 text-xs';
+      const head = document.createElement('div');
+      head.className = 'flex items-center justify-between mb-1';
+      const roleNode = document.createElement('span');
+      roleNode.className = 'font-semibold text-sky-700 dark:text-sky-400';
+      roleNode.textContent = String(role);
+      const timeNode = document.createElement('span');
+      timeNode.className = 'font-mono text-[10px] text-slate-400';
+      timeNode.textContent = nowTime();
+      const bodyNode = document.createElement('p');
+      bodyNode.className = 'text-slate-700 dark:text-slate-200 leading-relaxed';
+      bodyNode.textContent = String(text);
+      head.append(roleNode, timeNode);
+      el.append(head, bodyNode);
+      feed.appendChild(el);
+      feed.scrollTop = feed.scrollHeight;
+    }
+
+    async function runTeamSync() {
+      const btn = document.getElementById('btnTeamSync');
+      btn.disabled = true;
+      const steps = [
+        ['ag-radar', 'Radar Analyst', `Demo radar layer is set to approximately ${STATE.floodLevel}%, heaviest in Velachery and Saidapet.`],
+        ['ag-spotter', 'Drone Spotter', `Demo camera geometry estimate is ${STATE.uav.mpe}m; this is not calibrated GPS accuracy.`],
+        ['ag-fact', 'Fact-Checker', `Reviewing all unverified distress calls against radar water levels to filter out panic rumours.`],
+        ['ag-route', 'Route Planner', `Mapped open corridors avoiding ${EDGES.filter(e => e.blocked).length} flooded roads, keeping Taramani Link Road open for Velachery.`],
+        ['ag-priority', 'Priority Lead', `Prioritizing elderly residents in Velachery and the clinic in Mudichur first.`],
+        ['ag-dispatch', 'Rescue Coord', `${STATE.inventory.boats} rescue boats and ${STATE.inventory.amb} ambulances are standing by for immediate dispatch.`],
+      ];
+
+      for (const [id, role, msg] of steps) {
+        const card = document.getElementById(id);
+        card.classList.add('ring-2', 'ring-sky-500');
+        if (id === 'ag-fact') verifyAllPendingSOS();
+        addTeamMessage(role, msg);
+        await new Promise(r => setTimeout(r, 500));
+        card.classList.remove('ring-2', 'ring-sky-500');
+      }
+      btn.disabled = false;
+    }
+
+    function handleNaturalForm(e) {
+      e.preventDefault();
+      const inp = document.getElementById('cmdInput');
+      const txt = inp.value.trim();
+      if (!txt) return;
+      inp.value = '';
+      execNaturalCmd(txt);
+    }
+
+    function execNaturalCmd(txt) {
+      addTeamMessage('Coordinator (You)', txt);
+      const low = txt.toLowerCase();
+      if (low.includes('check') || low.includes('verify')) {
+        verifyAllPendingSOS();
+      } else if (low.includes('send') || low.includes('dispatch')) {
+        const ready = SOS_CALLS.filter(s => s.verifyStatus === 'VERIFIED' && s.rescueStatus === 'NOT_RESCUED');
+        if (ready.length === 0) addTeamMessage('Rescue Coord', 'All verified calls already have a team assigned or have been rescued.');
+        else ready.forEach(s => dispatchRescue(s.id));
+      } else if (low.includes('block')) {
+        toggleRoadBlock('E10');
+      } else {
+        const rescued = SOS_CALLS.filter(s => s.rescueStatus === 'RESCUED').length;
+        const waiting = SOS_CALLS.filter(s => s.rescueStatus === 'NOT_RESCUED' && s.verifyStatus !== 'RUMOUR').length;
+        addTeamMessage('Priority Lead', `Here's where we stand: ${rescued} call(s) safely rescued, ${waiting} still awaiting help, and our drone mapping accuracy is ${STATE.uav.mpe}m.`);
+      }
+    }
+
+    // =========================================================================
+    // 9. LIVE HUMAN-WRITTEN SITUATION BRIEF & EXPORTS
+    // =========================================================================
+    function renderSituationBrief() {
+      const verified = SOS_CALLS.filter(s => s.verifyStatus === 'VERIFIED').length;
+      const rescued = SOS_CALLS.filter(s => s.rescueStatus === 'RESCUED');
+      const waiting = SOS_CALLS.filter(s => (s.rescueStatus === 'NOT_RESCUED' || s.rescueStatus === 'EN_ROUTE') && s.verifyStatus !== 'RUMOUR');
+      const rumours = SOS_CALLS.filter(s => s.verifyStatus === 'RUMOUR');
+      const blocked = EDGES.filter(e => e.blocked).map(e => e.name);
+
+      document.getElementById('printableBrief').innerHTML = `
+        <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-700 pb-2">
+          <h3 class="text-base font-semibold text-slate-900 dark:text-white">Chennai Monsoon Relief Summary</h3>
+          <span class="font-mono text-xs text-slate-500">Updated ${nowTime()} IST</span>
+        </div>
+        <p>
+          <strong>Current Conditions:</strong> Cloud-penetrating satellite radar estimates floodwater coverage at <strong>${STATE.floodLevel}%</strong> across the southern Chennai river basin.
+          ${blocked.length > 0 ? `Currently, <strong>${blocked.length} road(s)</strong> are flooded and closed (${blocked.join(', ')}), and all rescue vehicles are being routed around them.` : 'All primary road corridors are currently passable.'}
+        </p>
+        <p>
+          <strong>People & Rescues:</strong> Out of <strong>${SOS_CALLS.length} incoming distress calls</strong>, the demo verification workflow has marked <strong>${verified} genuine emergencies</strong> and cleared <strong>${rumours.length} false rumour(s)</strong> so rescue teams aren't sent to dry areas.
+          So far, <strong>${rescued.length} call(s) have been safely rescued</strong>, while <strong>${waiting.length} call(s)</strong> still need assistance.
+        </p>
+        <p>
+          <strong>Illustrative Camera Geometry (not GPS accuracy):</strong> Our aerial drone is currently flying at <strong>${STATE.uav.alt}m</strong> with a <strong>${STATE.uav.pitch}°</strong> camera tilt, achieving an average ground accuracy of <strong>${STATE.uav.mpe} metres</strong> (${STATE.uav.mpe <= 10 ? 'meeting our 10-metre target' : 'currently wider than our 10-metre goal—recommend flattening camera angle'}).
+        </p>
+      `;
+    }
+
+    function copyBriefText() {
+      const text = document.getElementById('printableBrief').innerText;
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta); ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      addNotification({ title: 'Situation Brief Copied', place: 'Relief Desk', time: nowTime(), detail: 'Ready to paste into WhatsApp or email', rescueStatus: 'RESCUED', tone: 'sky' });
+    }
+
+    function downloadData(format) {
+      let content = '', ext = format;
+      if (format === 'geojson') {
+        content = JSON.stringify({
+          type: 'FeatureCollection',
+          generated_at: new Date().toISOString(),
+          drone_accuracy_metres: STATE.uav.mpe,
+          features: SOS_CALLS.map(s => ({
+            type: 'Feature',
+            geometry: { type: 'Point', coordinates: [NODES[s.nodeId].lon, NODES[s.nodeId].lat] },
+            properties: { id: s.id, place: s.place, caller: s.caller, time_ist: s.timestamp, verification: s.verifyStatus, rescue_status: s.rescueStatus, rescued_at: s.rescuedAt }
+          }))
+        }, null, 2);
+      } else {
+        const hdr = 'id,place,caller,lat,lon,time_ist,verification,rescue_status,rescued_at';
+        const quoteCsv = value => `"${String(value ?? '').replace(/"/g, '""')}"`;
+        const safeCsv = value => /^[=+@\-]/.test(String(value ?? '')) ? `'${value}` : value;
+        const rows = SOS_CALLS.map(s => [s.id,s.place,s.caller,NODES[s.nodeId].lat,NODES[s.nodeId].lon,s.timestamp,s.verifyStatus,s.rescueStatus,s.rescuedAt || ''].map(v => quoteCsv(safeCsv(v))).join(','));
+        content = [hdr, ...rows].join('\n');
+      }
+      const blob = new Blob([content], { type: format === 'geojson' ? 'application/geo+json' : 'text/csv;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `cloud_break_chennai_${format}.${ext}`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    }
+
+
+
+    // =========================================================================
+    // 10A. CAMERA LAB — SAMPLE FLOOD FOOTAGE, DEMO DETECTION & IMPACT ANALYTICS
+    // =========================================================================
+    const CAMERA_LAB = {
+      mode: 'samples', source: 'none', objectUrl: null, currentClip: null,
+      detections: [], thermalPalette: 'ironbow', thermalEnabled: false,
+      syntheticTimer: null, syntheticStream: null, demoOverlay: false
+    };
+
+    // Public sample clips. The source pages are shown in the UI for credit and licence context.
+    const FLOOD_SAMPLES = {
+      aerial: {
+        id:'aerial', title:'Flooded area from above', creator:'Shubh Haque', duration:'29 sec',
+        url:'https://videos.pexels.com/video-files/4945596/4945596-uhd_2560_1440_30fps.mp4',
+        page:'https://www.pexels.com/video/drone-footage-of-a-flooded-area-4945596/',
+        detections:[
+          {label:'Floodwater region',category:'Water region',x:.08,y:.20,width:.43,height:.52},
+          {label:'Road corridor',category:'Road region',x:.46,y:.48,width:.37,height:.20},
+          {label:'Building cluster',category:'Structure region',x:.63,y:.13,width:.27,height:.27}
+        ]
+      },
+      city: {
+        id:'city', title:'Flooded city aerial', creator:'Oscar Arce', duration:'15 sec',
+        url:'https://videos.pexels.com/video-files/32835375/13994988_3840_2160_30fps.mp4',
+        page:'https://www.pexels.com/video/aerial-view-of-flooded-city-in-chilpancingo-32835375/',
+        detections:[
+          {label:'Flood-affected block',category:'Water region',x:.12,y:.35,width:.35,height:.38},
+          {label:'Road / access corridor',category:'Road region',x:.42,y:.54,width:.42,height:.18},
+          {label:'Building group',category:'Structure region',x:.58,y:.12,width:.29,height:.30},
+          {label:'Vehicle-sized region',category:'Vehicle region',x:.33,y:.68,width:.12,height:.12}
+        ]
+      },
+      street: {
+        id:'street', title:'Street flooding in rain', creator:'D Goug', duration:'5 sec',
+        url:'https://videos.pexels.com/video-files/18640859/18640859-hd_1920_1080_60fps.mp4',
+        page:'https://www.pexels.com/video/street-flooding-18640859/',
+        detections:[
+          {label:'Waterlogged roadway',category:'Water region',x:.08,y:.50,width:.83,height:.32},
+          {label:'Vehicle region',category:'Vehicle region',x:.48,y:.26,width:.24,height:.35},
+          {label:'Road boundary',category:'Road region',x:.05,y:.38,width:.88,height:.10}
+        ]
+      }
+    };
+
+    const IMPACT_SCENARIO = [
+      {name:'Velachery', hectares:42, depth:1.8, sos:13},
+      {name:'Saidapet', hectares:31, depth:1.5, sos:11},
+      {name:'Madipakkam', hectares:27, depth:1.2, sos:8},
+      {name:'Mudichur', hectares:22, depth:0.9, sos:6},
+      {name:'Kotturpuram', hectares:18, depth:0.8, sos:5}
+    ];
+
+    function cameraStatus(message, kind='warn') {
+      const label=document.getElementById('cameraStatusText');
+      const dot=document.getElementById('cameraStatusDot');
+      const msg=document.getElementById('cameraMessage');
+      if(label) label.textContent=message;
+      if(dot) dot.className=`status-dot ${kind}`;
+      if(msg) msg.textContent=message;
+    }
+    function updateCameraHud(source, mode='SAMPLE RGB') {
+      const a=document.getElementById('cameraHudSource');
+      const b=document.getElementById('cameraHudMode');
+      if(a) a.textContent=`SOURCE: ${String(source||'SAMPLE LIBRARY').toUpperCase()}`;
+      if(b) b.textContent=mode;
+    }
+    function setCameraMode(mode) {
+      const allowed=['samples','detection','thermal'];
+      if(!allowed.includes(mode)) return;
+      CAMERA_LAB.mode=mode;
+      allowed.forEach(key=>{
+        document.getElementById(`camMode-${key}`)?.classList.toggle('active',key===mode);
+        document.getElementById(`cameraControls-${key}`)?.classList.toggle('hidden',key!==mode);
+      });
+      const titles={samples:'Flood response sample videos',detection:'Sample video detection analysis',thermal:'Thermal colour demonstration'};
+      const descriptions={
+        samples:'Choose flood footage from the library or upload a clip from your device.',
+        detection:'Run labelled demonstration annotations over the selected flood video.',
+        thermal:'Apply a simulated thermal colour palette to the selected sample footage.'
+      };
+      document.getElementById('cameraModeTitle').textContent=titles[mode];
+      document.getElementById('cameraModeDescription').textContent=descriptions[mode];
+      const video=document.getElementById('visionVideo');
+      if(mode==='thermal') applyThermalView(document.getElementById('thermalDemoToggle')?.checked ?? true);
+      else {
+        video.classList.remove('thermal-ironbow','thermal-whitehot','thermal-blackhot','thermal-rainbow','thermal-arctic','thermal-lava');
+        CAMERA_LAB.thermalEnabled=false;
+        updateCameraHud(CAMERA_LAB.source, CAMERA_LAB.demoOverlay?'SAMPLE DETECTION':'SAMPLE RGB');
+      }
+      drawVisionOverlay();
+    }
+    function setCameraSource(source,status) {
+      CAMERA_LAB.source=source;
+      const empty=document.getElementById('cameraEmptyState');
+      if(empty) empty.classList.toggle('hidden',source!=='none');
+      updateCameraHud(source, CAMERA_LAB.thermalEnabled?`THERMAL ${CAMERA_LAB.thermalPalette.toUpperCase()}`:CAMERA_LAB.demoOverlay?'SAMPLE DETECTION':'SAMPLE RGB');
+      cameraStatus(status,'warn');
+    }
+    function releaseSyntheticScene(){
+      if(CAMERA_LAB.syntheticTimer) cancelAnimationFrame(CAMERA_LAB.syntheticTimer);
+      CAMERA_LAB.syntheticTimer=null;
+      if(CAMERA_LAB.syntheticStream) CAMERA_LAB.syntheticStream.getTracks().forEach(t=>t.stop());
+      CAMERA_LAB.syntheticStream=null;
+    }
+    function stopCameraSource(showStatus=true){
+      releaseSyntheticScene();
+      const video=document.getElementById('visionVideo');
+      if(video){video.pause();video.srcObject=null;video.removeAttribute('src');video.load();video.classList.remove('thermal-ironbow','thermal-whitehot','thermal-blackhot','thermal-rainbow','thermal-arctic','thermal-lava');}
+      if(CAMERA_LAB.objectUrl){URL.revokeObjectURL(CAMERA_LAB.objectUrl);CAMERA_LAB.objectUrl=null;}
+      CAMERA_LAB.currentClip=null;
+      CAMERA_LAB.thermalEnabled=false;
+      clearVisionDetections(false);
+      setCameraSource('none',showStatus?'Choose a flood sample video to begin.':'');
+      document.querySelectorAll('.sample-card').forEach(card=>card.classList.remove('active'));
+    }
+    function loadFloodSample(id){
+      const clip=FLOOD_SAMPLES[id];
+      if(!clip) return;
+      stopCameraSource(false);
+      CAMERA_LAB.currentClip=clip;
+      const video=document.getElementById('visionVideo');
+      // Keep standard media loading so the hosted sample can play even when the CDN does not expose CORS headers.
+      video.src=clip.url;
+      video.load();
+      document.getElementById(`sampleCard-${id}`)?.classList.add('active');
+      setCameraMode('samples');
+      document.getElementById('cameraEmptyState').classList.add('hidden');
+      updateCameraHud(clip.title,'SAMPLE FOOTAGE');
+      cameraStatus(`Loading ${clip.title} • ${clip.creator} / Pexels. Press Play if playback does not start automatically.`,'warn');
+      video.play().then(()=>cameraStatus(`Playing sample footage: ${clip.title}.`,'warn')).catch(()=>cameraStatus(`The external clip could not autoplay. Press Play or check internet access. You can also upload a local video.`,'error'));
+      renderImpactCharts();
+    }
+    function toggleSamplePlayback(){
+      const v=document.getElementById('visionVideo');
+      if(!v.currentSrc && !v.srcObject){cameraStatus('Choose one of the flood sample videos first.','warn');return;}
+      if(v.paused) v.play().then(()=>cameraStatus('Sample video playing.','warn')).catch(e=>cameraStatus(`Playback could not start: ${e.message}`,'error'));
+      else {v.pause();cameraStatus('Sample video paused.','warn');}
+    }
+    function restartSampleVideo(){
+      const v=document.getElementById('visionVideo');
+      if(!v.currentSrc && !v.srcObject){cameraStatus('Choose a sample video first.','warn');return;}
+      v.currentTime=0;
+      v.play().catch(()=>{});
+    }
+    function loadUploadedVideo(event){
+      const file=event.target.files?.[0];if(!file)return;
+      if(!file.type.startsWith('video/')){cameraStatus('Please choose a supported video file.','error');event.target.value='';return;}
+      stopCameraSource(false);
+      CAMERA_LAB.objectUrl=URL.createObjectURL(file);
+      CAMERA_LAB.currentClip={id:'upload',title:file.name,creator:'Local upload',duration:'Local file',detections:[]};
+      const video=document.getElementById('visionVideo');video.src=CAMERA_LAB.objectUrl;video.load();
+      document.getElementById('cameraEmptyState').classList.add('hidden');
+      setCameraMode('samples');
+      video.play().then(()=>setCameraSource(`Local upload: ${file.name}`,`Playing your local sample video: ${file.name}.`)).catch(e=>cameraStatus(`Video could not play: ${e.message}`,'error'));
+      event.target.value='';
+    }
+    function startSyntheticFloodDemo(){
+      stopCameraSource(false);
+      const canvas=document.createElement('canvas');canvas.width=960;canvas.height=540;
+      const ctx=canvas.getContext('2d');
+      const video=document.getElementById('visionVideo');
+      if(!canvas.captureStream){cameraStatus('Synthetic video playback is not supported in this browser.','error');return;}
+      CAMERA_LAB.syntheticStream=canvas.captureStream(24);
+      video.srcObject=CAMERA_LAB.syntheticStream;
+      CAMERA_LAB.currentClip={id:'synthetic',title:'Synthetic aerial flood scene',creator:'Cloud-Break demo',duration:'Looping',detections:[
+        {label:'Floodwater region',category:'Water region',x:.03,y:.72,width:.94,height:.24},
+        {label:'Road / access corridor',category:'Road region',x:.20,y:.48,width:.58,height:.10},
+        {label:'Building group',category:'Structure region',x:.33,y:.18,width:.31,height:.34}
+      ]};
+      let t=0;
+      const draw=()=>{
+        t+=1;const w=canvas.width,h=canvas.height;
+        const sky=ctx.createLinearGradient(0,0,0,h);sky.addColorStop(0,'#0f4567');sky.addColorStop(.55,'#193c55');sky.addColorStop(1,'#061a2b');ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
+        ctx.fillStyle='#263e53';[[55,145,180,180],[300,100,235,220],[680,155,210,170],[115,355,270,95],[525,345,315,110]].forEach(r=>ctx.fillRect(...r));
+        ctx.fillStyle='#0b789d';ctx.fillRect(0,420,w,120);
+        for(let i=0;i<25;i++){const y=425+i*5,phase=t*.04+i;ctx.strokeStyle=`rgba(125,211,252,${.14+(i%4)*.035})`;ctx.lineWidth=2;ctx.beginPath();for(let x=0;x<=w;x+=24)ctx.lineTo(x,y+Math.sin(x*.025+phase)*4);ctx.stroke();}
+        const bx=60+(t*2.2)%(w+160)-80,by=457+Math.sin(t*.035)*7;ctx.fillStyle='#f8fafc';ctx.beginPath();ctx.moveTo(bx,by);ctx.lineTo(bx+94,by);ctx.lineTo(bx+78,by+18);ctx.lineTo(bx+18,by+18);ctx.closePath();ctx.fill();ctx.fillStyle='#f59e0b';ctx.fillRect(bx+40,by-18,25,18);
+        ctx.fillStyle='rgba(2,8,23,.82)';ctx.fillRect(18,18,370,46);ctx.fillStyle='#f8fafc';ctx.font='800 18px Inter, sans-serif';ctx.fillText('SYNTHETIC FLOOD SCENARIO',32,47);ctx.fillStyle='#a5f3fc';ctx.font='13px Inter, sans-serif';ctx.fillText('Generated demo animation • Not incident footage',22,520);
+        CAMERA_LAB.syntheticTimer=requestAnimationFrame(draw);
+      };
+      draw();video.play().catch(()=>{});document.getElementById('cameraEmptyState').classList.add('hidden');
+      setCameraSource('Synthetic aerial flood scene','Playing a locally generated synthetic flood scenario.');
+      setCameraMode('samples');
+    }
+    function runVisionAnalysis(){
+      if(!CAMERA_LAB.currentClip){cameraStatus('Choose a flood sample video before running detection.','warn');return;}
+      CAMERA_LAB.detections=(CAMERA_LAB.currentClip.detections||[]).map(d=>({...d,simulated:true}));
+      CAMERA_LAB.demoOverlay=true;
+      setCameraMode('detection');
+      document.getElementById('visionDetectionList').textContent=CAMERA_LAB.detections.length
+        ? CAMERA_LAB.detections.map(d=>`${d.label} — ${d.category}`).join(' • ')
+        : 'This uploaded clip has no preset demo annotations. Select one of the built-in sample clips to view the detection demo.';
+      document.getElementById('detWaterCount').textContent=CAMERA_LAB.detections.filter(d=>d.category==='Water region').length;
+      document.getElementById('detRoadCount').textContent=CAMERA_LAB.detections.filter(d=>d.category==='Road region').length;
+      document.getElementById('detStructureCount').textContent=CAMERA_LAB.detections.filter(d=>d.category==='Structure region').length;
+      document.getElementById('detVehicleCount').textContent=CAMERA_LAB.detections.filter(d=>d.category==='Vehicle region').length;
+      const counts={};CAMERA_LAB.detections.forEach(d=>counts[d.category]=(counts[d.category]||0)+1);
+      document.getElementById('detectionCategorySummary').innerHTML=Object.entries(counts).length
+        ? Object.entries(counts).map(([name,count])=>`<span class="detect-pill">${escapeHtml(name)}: ${count}</span>`).join('')
+        : '<span class="detect-pill">No preset annotations for this upload</span>';
+      cameraStatus('Demo annotations displayed. These boxes are preset examples, not AI model detections.','warn');
+      updateCameraHud(CAMERA_LAB.source,'DEMO DETECTION OVERLAY');
+      drawVisionOverlay();
+    }
+    function escapeHtml(value){return String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
+    function clearVisionDetections(resetMode=true){
+      CAMERA_LAB.detections=[];CAMERA_LAB.demoOverlay=false;
+      const list=document.getElementById('visionDetectionList');if(list)list.textContent='No sample annotations active. Choose a clip and run the detection demo.';
+      ['detWaterCount','detRoadCount','detStructureCount','detVehicleCount'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent='—';});
+      const summary=document.getElementById('detectionCategorySummary');if(summary)summary.innerHTML='<span class="detect-pill">No annotations active</span>';
+      if(resetMode)cameraStatus('Detection overlay cleared.','warn');
+      drawVisionOverlay();
+    }
+    function drawVisionOverlay(){
+      const canvas=document.getElementById('visionOverlay');const video=document.getElementById('visionVideo');if(!canvas||!video)return;
+      const stage=document.getElementById('cameraStage');const rect=stage.getBoundingClientRect();const dpr=window.devicePixelRatio||1;
+      canvas.width=Math.max(1,Math.round(rect.width*dpr));canvas.height=Math.max(1,Math.round(rect.height*dpr));
+      const ctx=canvas.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,rect.width,rect.height);
+      CAMERA_LAB.detections.forEach(d=>{
+        const x=d.x*rect.width,y=d.y*rect.height,w=d.width*rect.width,h=d.height*rect.height;
+        const color=d.category==='Water region'?'#22d3ee':d.category==='Road region'?'#fbbf24':d.category==='Vehicle region'?'#fb7185':'#4ade80';
+        ctx.strokeStyle=color;ctx.lineWidth=2.6;ctx.strokeRect(x,y,w,h);ctx.fillStyle='rgba(2,8,23,.91)';
+        const label=`${d.label} • DEMO`;ctx.font='700 11px Inter, sans-serif';const tw=ctx.measureText(label).width+12;
+        ctx.fillRect(x,Math.max(3,y-22),tw,20);ctx.fillStyle='#fff';ctx.fillText(label,x+6,Math.max(17,y-8));
+      });
+    }
+    function setThermalPalette(palette){
+      CAMERA_LAB.thermalPalette=palette;
+      if(document.getElementById('thermalDemoToggle'))document.getElementById('thermalDemoToggle').checked=true;
+      applyThermalView(true);
+    }
+    function toggleThermalDemo(on){applyThermalView(on);}
+    function applyThermalView(on){
+      const video=document.getElementById('visionVideo');
+      video.classList.remove('thermal-ironbow','thermal-whitehot','thermal-blackhot','thermal-rainbow','thermal-arctic','thermal-lava');
+      CAMERA_LAB.thermalEnabled=!!on;
+      if(on)video.classList.add(`thermal-${CAMERA_LAB.thermalPalette}`);
+      updateCameraHud(CAMERA_LAB.source,on?`SIMULATED ${CAMERA_LAB.thermalPalette.toUpperCase()}`:'SAMPLE RGB');
+      cameraStatus(on?'Simulated thermal palette applied to sample footage. No temperature is measured.':'Original RGB sample view restored.','warn');
+    }
+    function captureCameraSnapshot(){
+      const video=document.getElementById('visionVideo');
+      if(!video.videoWidth||!video.videoHeight){cameraStatus('Load a sample video before capturing a frame.','warn');return;}
+      try{
+        const canvas=document.createElement('canvas');canvas.width=video.videoWidth;canvas.height=video.videoHeight;const ctx=canvas.getContext('2d');
+        ctx.filter=getComputedStyle(video).filter||'none';ctx.drawImage(video,0,0);
+        const link=document.createElement('a');link.download=`cloud-break-sample-frame-${Date.now()}.png`;link.href=canvas.toDataURL('image/png');link.click();
+        cameraStatus('Sample frame saved.','warn');
+      }catch(e){cameraStatus('This external video source blocks frame export. Upload a local clip to enable snapshot export.','error');}
+    }
+    function renderImpactBar(targetId,key,suffix,color){
+      const max=Math.max(...IMPACT_SCENARIO.map(a=>a[key]));
+      const target=document.getElementById(targetId);if(!target)return;
+      target.innerHTML=IMPACT_SCENARIO.map(a=>{
+        const pct=Math.max(3,(a[key]/max)*100);
+        return `<div class="bar-row"><div class="bar-name" title="${escapeHtml(a.name)}">${escapeHtml(a.name)}</div><div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${color}"></div></div><div class="bar-value">${a[key]}${suffix}</div></div>`;
+      }).join('');
+    }
+    function renderImpactTrend(){
+      const values=[18,26,39,54,68,82];const labels=['-5h','-4h','-3h','-2h','-1h','Now'];
+      const w=340,h=150,padL=28,padR=12,padT=14,padB=26,plotW=w-padL-padR,plotH=h-padT-padB;
+      const max=90;const points=values.map((v,i)=>`${(padL+i*(plotW/(values.length-1))).toFixed(1)},${(padT+plotH-(v/max)*plotH).toFixed(1)}`).join(' ');
+      const area=`${padL},${padT+plotH} ${points} ${padL+plotW},${padT+plotH}`;
+      const circles=values.map((v,i)=>{const x=padL+i*(plotW/(values.length-1)),y=padT+plotH-(v/max)*plotH;return `<circle cx="${x}" cy="${y}" r="3.5" fill="#8b5cf6" stroke="#fff" stroke-width="1.5"/><text x="${x}" y="${h-7}" text-anchor="middle">${labels[i]}</text>`;}).join('');
+      document.getElementById('impactTrendChart').innerHTML=`<svg class="trend-svg" viewBox="0 0 ${w} ${h}" role="img" aria-label="Illustrative flood extent trend chart"><defs><linearGradient id="impactTrendFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#8b5cf6" stop-opacity=".34"/><stop offset="1" stop-color="#8b5cf6" stop-opacity=".02"/></linearGradient></defs><line x1="${padL}" y1="${padT+plotH}" x2="${w-padR}" y2="${padT+plotH}" stroke="#94a3b8" stroke-opacity=".55"/><line x1="${padL}" y1="${padT+plotH*.5}" x2="${w-padR}" y2="${padT+plotH*.5}" stroke="#94a3b8" stroke-opacity=".25" stroke-dasharray="3 4"/><polygon points="${area}" fill="url(#impactTrendFill)"/><polyline points="${points}" fill="none" stroke="#8b5cf6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>${circles}<text x="2" y="${padT+5}">90 ha</text><text x="2" y="${padT+plotH+3}">0</text></svg>`;
+    }
+    function renderImpactCharts(){
+      const totalArea=IMPACT_SCENARIO.reduce((s,a)=>s+a.hectares,0);
+      const totalSos=IMPACT_SCENARIO.reduce((s,a)=>s+a.sos,0);
+      const peakDepth=Math.max(...IMPACT_SCENARIO.map(a=>a.depth));
+      document.getElementById('impactTotalArea').textContent=`${totalArea} ha`;
+      document.getElementById('impactPeakDepth').textContent=`${peakDepth.toFixed(1)} m`;
+      document.getElementById('impactTotalSos').textContent=String(totalSos);
+      document.getElementById('impactZoneCount').textContent=String(IMPACT_SCENARIO.length).padStart(2,'0');
+      renderImpactBar('impactAreaChart','hectares',' ha','#0891b2');
+      renderImpactBar('impactDepthChart','depth',' m','#f97316');
+      renderImpactBar('impactSosChart','sos','','#16a34a');
+      renderImpactTrend();
+    }
+    function initCameraLab(){
+      const video=document.getElementById('visionVideo');
+      video.addEventListener('loadedmetadata',drawVisionOverlay);
+      video.addEventListener('resize',drawVisionOverlay);
+      video.addEventListener('play',()=>{document.getElementById('cameraEmptyState').classList.add('hidden');drawVisionOverlay();});
+      video.addEventListener('error',()=>{if(CAMERA_LAB.source!=='none')cameraStatus('Sample video failed to load. Check internet access or upload a local MP4.','error');});
+      window.addEventListener('resize',drawVisionOverlay);
+      renderImpactCharts();
+    }
+
+    // =========================================================================
+    // 10. UI CONTROLS (TABS, THEME, MAP PAN/ZOOM)
+    // =========================================================================
+    function switchTab(name) {
+      ['sos', 'drone', 'team', 'camera', 'brief'].forEach(t => {
+        document.getElementById(`panel-${t}`).classList.toggle('hidden', t !== name);
+        document.getElementById(`tabBtn-${t}`).className = t === name
+          ? 'py-2 px-2 rounded-xl text-xs font-semibold bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm transition truncate'
+          : 'py-2 px-2 rounded-xl text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition truncate';
+      });
+      if (name === 'drone') drawBullseye(STATE.uav.mpe);
+      if (name === 'camera') { renderImpactCharts(); drawVisionOverlay(); }
+      if (name === 'brief') renderSituationBrief();
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      try { localStorage.setItem('cloudBreakTheme', isDark ? 'dark' : 'light'); } catch (_) {}
+      document.getElementById('btnTheme').textContent = isDark ? '☀️' : '🌙';
+    }
+
+    function toggleMapLayer(key) {
+      STATE.layers[key] = !STATE.layers[key];
+      document.getElementById(`lyrBtn-${key}`).classList.toggle('opacity-45', !STATE.layers[key]);
+      applyLayerVisibility();
+    }
+
+    function applyLayerVisibility() {
+      document.getElementById('svgLayerClouds').style.display = STATE.layers.clouds ? '' : 'none';
+      document.getElementById('svgLayerSAR').style.display = STATE.layers.sar ? '' : 'none';
+      document.getElementById('svgLayerRoads').style.display = STATE.layers.roads ? '' : 'none';
+      document.getElementById('svgLayerFOV').style.display = STATE.layers.fov ? '' : 'none';
+    }
+
+    function setFloodLevel(val) {
+      STATE.floodLevel = parseInt(val, 10);
+      document.getElementById('floodPctLabel').textContent = `${val}%`;
+      renderSARLayer();
+      renderSituationBrief();
+    }
+
+    function updateMapTransform() {
+      const t = STATE.mapTransform;
+      document.getElementById('mapTransformGroup').setAttribute('transform', `translate(${t.x}, ${t.y}) scale(${t.scale})`);
+    }
+    function zoomMap(f) { STATE.mapTransform.scale = Math.max(0.75, Math.min(2.5, STATE.mapTransform.scale * f)); updateMapTransform(); }
+    function resetMapView() { STATE.mapTransform = { x: 0, y: 0, scale: 1 }; updateMapTransform(); }
+
+    function initMapPanZoom() {
+      const vp = document.getElementById('mapViewport');
+      let dragging = false, sx = 0, sy = 0, activePointer = null;
+      vp.addEventListener('pointerdown', e => {
+        if (e.target.closest('button')) return;
+        dragging = true; activePointer = e.pointerId; sx = e.clientX; sy = e.clientY;
+        try { vp.setPointerCapture(e.pointerId); } catch (_) {}
+      });
+      vp.addEventListener('pointerup', e => { if (activePointer === e.pointerId) { dragging = false; activePointer = null; } });
+      vp.addEventListener('pointercancel', () => { dragging = false; activePointer = null; });
+      vp.addEventListener('pointermove', e => {
+        if (!dragging || activePointer !== e.pointerId) return;
+        STATE.mapTransform.x += (e.clientX - sx);
+        STATE.mapTransform.y += (e.clientY - sy);
+        sx = e.clientX; sy = e.clientY;
+        updateMapTransform();
+      });
+      vp.addEventListener('dblclick', e => {
+        const svg = document.getElementById('tacticalMap');
+        const pt = svg.createSVGPoint();
+        pt.x = e.clientX; pt.y = e.clientY;
+        const local = pt.matrixTransform(document.getElementById('mapTransformGroup').getScreenCTM().inverse());
+        STATE.uav.target = { x: local.x, y: local.y, label: 'Selected Area' };
+        document.getElementById('uavFeedLabel').textContent = `${STATE.activeDrone} • Inspecting Selected Area`;
+      });
+    }
+
+    // =========================================================================
+    // 11. BOOTSTRAP
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      try { if (localStorage.getItem('cloudBreakTheme') === 'dark') { document.documentElement.classList.add('dark'); document.getElementById('btnTheme').textContent = '☀️'; } } catch (_) {}
+      initCameraLab();
+      setInterval(() => { document.getElementById('hdrClock').textContent = `${nowFullTime()} IST`; }, 1000);
+      document.getElementById('hdrClock').textContent = `${nowFullTime()} IST`;
+
+      renderMapAll();
+      renderSOSList();
+      updateUavTelemetry();
+      renderSituationBrief();
+      initMapPanZoom();
+      startUavFlightLoop();
+      startUavCanvasLoop();
+
+      addTeamMessage('Radar Analyst', 'DEMO DATA: Sample radar scenario highlights Velachery and Saidapet. No live satellite feed is connected.');
+      addTeamMessage('Fact-Checker', 'DEMO DATA: Three sample calls are waiting. The verification outcome is scripted and is not a live fact-check.');
+
+      addNotification({
+        title: 'Relief Desk Ready',
+        place: 'Chennai Coastal Basin',
+        time: nowTime(),
+        detail: '6 distress calls loaded (3 waiting for fact-check)',
+        rescueStatus: 'NOT_RESCUED',
+        tone: 'sky'
+      });
+    });
+    window.addEventListener('beforeunload', () => {
+      if (CAMERA_LAB.syntheticTimer) cancelAnimationFrame(CAMERA_LAB.syntheticTimer);
+      if (CAMERA_LAB.syntheticStream) CAMERA_LAB.syntheticStream.getTracks().forEach(t => t.stop());
+      if (CAMERA_LAB.objectUrl) URL.revokeObjectURL(CAMERA_LAB.objectUrl);
+    });
+  </script>
+</body>
+</html>
